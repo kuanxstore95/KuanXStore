@@ -16,7 +16,6 @@
       --accent-2: #7c6cff;
       --ok: #22c55e;
       --promo: #f59e0b;
-      --reseller: #8b5cf6;
       --radius: 16px;
     }
     * { box-sizing: border-box; }
@@ -108,28 +107,6 @@
       font-size: 0.78rem;
       padding: 3px 9px;
       border-radius: 999px;
-    }
-    .reseller-card {
-      background: linear-gradient(135deg, rgba(139, 92, 246, 0.22), rgba(91, 75, 255, 0.14));
-      border: 1px solid var(--reseller);
-      border-radius: var(--radius);
-      padding: 16px;
-      margin-top: 12px;
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-    }
-    .reseller-info h3 {
-      margin: 0 0 4px;
-      font-size: 1.1rem;
-      color: #ede9fe;
-    }
-    .reseller-info p {
-      margin: 0;
-      font-size: 0.88rem;
-      color: #cbd5e1;
     }
     h1 { font-size: 1.65rem; margin: 20px 0 4px; }
     .sub { color: var(--muted); margin: 0 0 18px; font-size: 0.95rem; }
@@ -276,14 +253,6 @@
 
     <div class="promo-banner" id="promoBanner"></div>
 
-    <div class="reseller-card">
-      <div class="reseller-info">
-        <h3>🚀 Devino Reseller KUANXSTORE</h3>
-        <p>Căutăm parteneri. Preț: <strong>100€</strong>. Beneficiezi de reduceri foarte mari la toate hack-urile/modurile.</p>
-      </div>
-      <button class="btn-primary" id="resellerBtn">Contactează acum</button>
-    </div>
-
     <div class="info-banner" id="globalNotice">
       ℹ️ <strong>Important:</strong> Plata, cheia de licență și linkul de descărcare vor fi oferite pe <strong>WhatsApp (+40 754 574 794)</strong> imediat după confirmarea plății.
     </div>
@@ -309,7 +278,7 @@
     const PROMO_DISCOUNT = 0.10;
     const INVITE_DISCOUNT = 0.05;
     const VALID_INVITE_CODES = new Set(["manu5", "kuanx-72874", "kuanx10"]);
-    const PRICE_SURCHARGE = 2.0;
+    const PRICE_SURCHARGE = 2.0; // +2€ peste prețurile din ultima variantă
 
     function isPromoActive() {
       return new Date() <= PROMO_END;
@@ -348,8 +317,6 @@
           { label: "1 Day (Android)", price: 6.49, days: 1, plat: "Android" },
           { label: "1 Day (iOS)", price: 6.49, days: 1, plat: "iOS" },
           { label: "7 Days (Android)", price: 13.49, days: 7, plat: "Android" },
-          { label: "7 Days (iOS)", price: 13.49, days: 7, plat: "iOS" },
-          { label: "31.49, days: 7, plat: "Android" },
           { label: "7 Days (iOS)", price: 13.49, days: 7, plat: "iOS" },
           { label: "30 Days (Android)", price: 24.49, days: 30, plat: "Android" },
           { label: "30 Days (iOS)", price: 24.49, days: 30, plat: "iOS" }
@@ -452,9 +419,6 @@
         all: "Toate", allPlatforms: "Toate platformele", inStock: "În stoc",
         title: "Toate modurile", cert: "iOS necesită certificat de semnare",
         from: "de la", mods: "moduri", rec: "Recomandat", sale: "-10% OFERTĂ", orders: "Comenzile mele",
-        resellerTitle: "🚀 Devino Reseller KUANXSTORE",
-        resellerDesc: "Căutăm parteneri. Preț: 100€. Beneficiezi de reduceri foarte mari la toate hack-urile/modurile.",
-        resellerBtn: "Contactează acum",
         emptyOrders: "Nu ai comenzi încă.", buy: "Comandă pe WhatsApp", youPay: "De plată",
         chooseDuration: "Alege durata", options: "opțiuni",
         choosePayment: "Alege metoda de plată",
@@ -462,13 +426,13 @@
         pscTransfer: "Transfer", pscCode: "Cod",
         bankTransfer: "Transfer bancar",
         inviteTitle: "Cod de invitație (opțional)",
-        inviteHint: "Codurile de invitație au 5% reducere pe lângă cei 10% reducere (doar dacă ai primit un cod).",
-        invitePlaceholder: "Introdu codul de invitație",
+        inviteHint: "Codurile de invitație au 5% reducere pe lângă cei 10% reducere. Coduri: manu5, kuanx-72874, kuanx10.",
+        invitePlaceholder: "Ex: manu5",
         inviteApply: "Aplică",
         inviteClear: "Șterge",
         inviteApplied: "Cod aplicat (-5% suplimentar)",
-        inviteInvalid: "Cod invalid sau neacceptat.",
-        promoText: "❄️ Ofertă de iarnă: <strong>-10% la toate produsele</strong> până pe <strong>20 ianuarie 2027</strong> (+5% cu cod de invitație valid)!",
+        inviteInvalid: "Cod invalid. Folosește manu5, kuanx-72874 sau kuanx10.",
+        promoText: "❄️ Ofertă de iarnă: <strong>-10% la toate produsele</strong> până pe <strong>20 ianuarie 2027</strong> (+5% cu cod de invitație)!",
         promoEnded: "Oferta de -10% s-a încheiat pe 20 ianuarie 2027.",
         notice: "ℹ️ <strong>Important:</strong> Plata, cheia de licență și linkul de descărcare vor fi oferite pe <strong>WhatsApp (+40 754 574 794)</strong> imediat după confirmarea plății.",
         waNote: "✓ Plata, cheia și linkul de descărcare vor fi oferite pe WhatsApp după plată."
@@ -478,9 +442,6 @@
         all: "All", allPlatforms: "All platforms", inStock: "In stock",
         title: "All Mods", cert: "iOS needs a signing certificate",
         from: "from", mods: "mods", rec: "Recommended", sale: "-10% OFFER", orders: "My orders",
-        resellerTitle: "🚀 Become a KUANXSTORE Reseller",
-        resellerDesc: "Looking for partners. Price: €100. Get huge discounts on all hacks/mods.",
-        resellerBtn: "Contact now",
         emptyOrders: "No orders yet.", buy: "Order on WhatsApp", youPay: "You pay",
         chooseDuration: "Choose how long", options: "options",
         choosePayment: "Choose payment method",
@@ -488,13 +449,13 @@
         pscTransfer: "Transfer", pscCode: "Code",
         bankTransfer: "Bank Transfer",
         inviteTitle: "Invite code (optional)",
-        inviteHint: "Invite codes give 5% off on top of the 10% discount (only if you received one).",
-        invitePlaceholder: "Enter invite code",
+        inviteHint: "Invite codes give 5% off on top of the 10% discount. Codes: manu5, kuanx-72874, kuanx10.",
+        invitePlaceholder: "Ex: manu5",
         inviteApply: "Apply",
         inviteClear: "Clear",
         inviteApplied: "Code applied (-5% extra)",
-        inviteInvalid: "Invalid or unrecognized code.",
-        promoText: "❄️ Winter offer: <strong>-10% off all products</strong> until <strong>January 20, 2027</strong> (+5% with a valid invite code)!",
+        inviteInvalid: "Invalid code. Use manu5, kuanx-72874, or kuanx10.",
+        promoText: "❄️ Winter offer: <strong>-10% off all products</strong> until <strong>January 20, 2027</strong> (+5% with invite code)!",
         promoEnded: "The -10% offer ended on January 20, 2027.",
         notice: "ℹ️ <strong>Important:</strong> Payment, license key, and download link will be provided on <strong>WhatsApp (+40 754 574 794)</strong> after payment confirmation.",
         waNote: "✓ Payment, key, and download link will be provided on WhatsApp after payment."
@@ -520,15 +481,6 @@
       el.innerHTML = isPromoActive()
         ? `<span>${t.promoText}</span><span class="promo-tag">-10%</span>`
         : `<span>${t.promoEnded}</span>`;
-    }
-
-    function renderResellerCard() {
-      const t = I18N[state.lang];
-      const card = document.querySelector(".reseller-card .reseller-info");
-      const btn = document.getElementById("resellerBtn");
-      card.querySelector("h3").textContent = t.resellerTitle;
-      card.querySelector("p").textContent = t.resellerDesc;
-      btn.textContent = t.resellerBtn;
     }
 
     function renderChips() {
@@ -812,7 +764,6 @@ Payment Method: ${finalPayment}${hasInvite ? `\nInvite Code: ${appliedInvite}` :
       document.getElementById("searchInput").placeholder = t.search;
       document.getElementById("globalNotice").innerHTML = t.notice;
       renderPromoBanner();
-      renderResellerCard();
       renderChips();
       renderCatalog();
       renderOrders();
@@ -865,10 +816,6 @@ Payment Method: ${finalPayment}${hasInvite ? `\nInvite Code: ${appliedInvite}` :
     document.getElementById("langSelect").onchange = e => { state.lang = e.target.value; renderAll(); };
     document.getElementById("searchInput").oninput = e => { state.search = e.target.value; renderCatalog(); };
     document.getElementById("browseBtn").onclick = () => document.getElementById("catalog").scrollIntoView({ behavior: "smooth" });
-    document.getElementById("resellerBtn").onclick = () => {
-      const msg = encodeURIComponent("Salut! Sunt interesat de oportunitatea de reseller (100€).");
-      window.open(`https://wa.me/${WHATSAPP_NUMBER}?text=${msg}`, "_blank");
-    };
 
     renderAll();
   </script>
