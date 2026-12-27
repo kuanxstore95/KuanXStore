@@ -15,7 +15,7 @@
       --accent: #5b4bff;
       --accent-2: #7c6cff;
       --ok: #22c55e;
-      --warn: #fbbf24;
+      --promo: #f59e0b;
       --radius: 16px;
     }
     * { box-sizing: border-box; }
@@ -25,8 +25,17 @@
       background: var(--bg);
       color: var(--text);
       line-height: 1.45;
+      overflow-x: hidden;
     }
-    .wrap { max-width: 920px; margin: 0 auto; padding: 16px; }
+    #snowCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 50;
+    }
+    .wrap { max-width: 920px; margin: 0 auto; padding: 16px; position: relative; z-index: 1; }
     header {
       position: sticky; top: 0; z-index: 20;
       backdrop-filter: blur(12px);
@@ -71,6 +80,28 @@
       border-radius: 999px; padding: 8px 14px; font-size: 0.9rem; color: var(--text);
     }
     .chip.active { background: #fff; color: #0b0b10; font-weight: 700; border-color: #fff; }
+    .promo-banner {
+      background: linear-gradient(135deg, rgba(245, 158, 11, 0.16), rgba(91, 75, 255, 0.18));
+      border: 1px solid rgba(245, 158, 11, 0.45);
+      border-radius: 14px;
+      padding: 12px 14px;
+      font-size: 0.92rem;
+      color: #fef3c7;
+      margin: 12px 0 0;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .promo-tag {
+      background: var(--promo);
+      color: #0b0b10;
+      font-weight: 800;
+      font-size: 0.78rem;
+      padding: 3px 9px;
+      border-radius: 999px;
+    }
     h1 { font-size: 1.65rem; margin: 20px 0 4px; }
     .sub { color: var(--muted); margin: 0 0 18px; font-size: 0.95rem; }
     .cat-head { display: flex; justify-content: space-between; align-items: baseline; margin: 18px 0 10px; }
@@ -100,8 +131,13 @@
       font-size: 0.76rem; padding: 3px 9px; border-radius: 999px;
       background: rgba(124, 108, 255, 0.22); color: #d7d2ff; font-weight: 600;
     }
+    .pill-sale {
+      background: rgba(245, 158, 11, 0.22);
+      color: #fde68a;
+    }
     .muted { color: var(--muted); font-size: 0.88rem; margin-top: 4px; }
     .price { font-weight: 700; margin-top: 6px; font-size: 0.96rem; }
+    .old-price { text-decoration: line-through; color: var(--muted); font-weight: 500; margin-right: 6px; }
     .chev { color: var(--muted); font-size: 1.2rem; }
     .info-banner {
       background: rgba(34, 197, 94, 0.08);
@@ -110,7 +146,7 @@
       padding: 12px 14px;
       font-size: 0.9rem;
       color: #d9fbe5;
-      margin: 14px 0 0;
+      margin: 12px 0 0;
     }
     dialog {
       width: min(560px, calc(100% - 24px));
@@ -157,6 +193,8 @@
   </style>
 </head>
 <body>
+  <canvas id="snowCanvas" aria-hidden="true"></canvas>
+
   <header>
     <div class="hdr-inner">
       <div class="brand">KUANXSTORE<span>.</span></div>
@@ -181,6 +219,8 @@
     <div class="chips" id="gameChips"></div>
     <div class="chips" id="platformChips"></div>
 
+    <div class="promo-banner" id="promoBanner"></div>
+
     <div class="info-banner" id="globalNotice">
       ℹ️ <strong>Important:</strong> Plata, cheia de licență și linkul de descărcare vor fi oferite pe <strong>WhatsApp (+40 754 574 794)</strong> imediat după confirmarea plății.
     </div>
@@ -202,6 +242,17 @@
 
   <script>
     const WHATSAPP_NUMBER = "40754574794";
+    const PROMO_END = new Date(2027, 0, 20, 23, 59, 59); // 20 ianuarie 2027
+    const DISCOUNT_RATE = 0.10;
+
+    function isPromoActive() {
+      return new Date() <= PROMO_END;
+    }
+
+    function getFinalPrice(basePrice) {
+      if (!isPromoActive()) return Number(basePrice.toFixed(2));
+      return Number((basePrice * (1 - DISCOUNT_RATE)).toFixed(2));
+    }
 
     const PRODUCTS = [
       // Free Fire (4)
@@ -210,11 +261,11 @@
         platforms: ["Android"], rec: true, certNote: false,
         desc: "Drip Client (Non-root) for Free Fire on Android. Safe, smooth ESP & Aim features with instant license key activation.",
         options: [
-          { label: "1 Day", price: 10.49, days: 1, plat: "Android" },
-          { label: "3 Days", price: 11.49, days: 3, plat: "Android" },
-          { label: "7 Days", price: 12.49, days: 7, plat: "Android" },
-          { label: "15 Days", price: 14.99, days: 15, plat: "Android" },
-          { label: "30 Days", price: 19.99, days: 30, plat: "Android" }
+          { label: "1 Day", price: 6.99, days: 1, plat: "Android" },
+          { label: "3 Days", price: 7.99, days: 3, plat: "Android" },
+          { label: "7 Days", price: 8.99, days: 7, plat: "Android" },
+          { label: "15 Days", price: 11.49, days: 15, plat: "Android" },
+          { label: "30 Days", price: 16.49, days: 30, plat: "Android" }
         ]
       },
       {
@@ -222,12 +273,12 @@
         platforms: ["Android", "iOS"], rec: false, certNote: true,
         desc: "Drip Wire (Non-root) supports both Android and iOS devices. Select your preferred duration and platform.",
         options: [
-          { label: "1 Day (Android)", price: 9.99, days: 1, plat: "Android" },
-          { label: "1 Day (iOS)", price: 9.99, days: 1, plat: "iOS" },
-          { label: "7 Days (Android)", price: 16.99, days: 7, plat: "Android" },
-          { label: "7 Days (iOS)", price: 16.99, days: 7, plat: "iOS" },
-          { label: "30 Days (Android)", price: 27.99, days: 30, plat: "Android" },
-          { label: "30 Days (iOS)", price: 27.99, days: 30, plat: "iOS" }
+          { label: "1 Day (Android)", price: 6.49, days: 1, plat: "Android" },
+          { label: "1 Day (iOS)", price: 6.49, days: 1, plat: "iOS" },
+          { label: "7 Days (Android)", price: 13.49, days: 7, plat: "Android" },
+          { label: "7 Days (iOS)", price: 13.49, days: 7, plat: "iOS" },
+          { label: "30 Days (Android)", price: 24.49, days: 30, plat: "Android" },
+          { label: "30 Days (iOS)", price: 24.49, days: 30, plat: "iOS" }
         ]
       },
       {
@@ -235,9 +286,9 @@
         platforms: ["iOS"], rec: false, certNote: true,
         desc: "Migul King runs on iOS (signing certificate required).",
         options: [
-          { label: "1 Day", price: 7.69, days: 1, plat: "iOS" },
-          { label: "7 Days", price: 16.24, days: 7, plat: "iOS" },
-          { label: "30 Days", price: 23.89, days: 30, plat: "iOS" }
+          { label: "1 Day", price: 5.69, days: 1, plat: "iOS" },
+          { label: "7 Days", price: 14.24, days: 7, plat: "iOS" },
+          { label: "30 Days", price: 21.89, days: 30, plat: "iOS" }
         ]
       },
       {
@@ -245,9 +296,9 @@
         platforms: ["iOS"], rec: false, certNote: true,
         desc: "XII Team runs on iOS (signing certificate required).",
         options: [
-          { label: "1 Day", price: 9.04, days: 1, plat: "iOS" },
-          { label: "7 Days", price: 18.94, days: 7, plat: "iOS" },
-          { label: "30 Days", price: 28.39, days: 30, plat: "iOS" }
+          { label: "1 Day", price: 7.04, days: 1, plat: "iOS" },
+          { label: "7 Days", price: 16.94, days: 7, plat: "iOS" },
+          { label: "30 Days", price: 26.39, days: 30, plat: "iOS" }
         ]
       },
 
@@ -257,12 +308,12 @@
         platforms: ["Android", "iOS"], rec: true, certNote: true,
         desc: "Ninja Engine for 8 Ball Pool on Android (No Root) and iOS. Choose your platform and duration. After verified payment, your Ninja username and password are generated automatically. Your delivered order includes access to the private installation channel and the ModsStore community.",
         options: [
-          { label: "3 Days / iOS", price: 9.49, days: 3, plat: "iOS" },
-          { label: "3 Days / Android (No Root)", price: 9.49, days: 3, plat: "Android" },
-          { label: "7 Days / iOS", price: 12.37, days: 7, plat: "iOS" },
-          { label: "7 Days / Android (No Root)", price: 12.37, days: 7, plat: "Android" },
-          { label: "30 Days / iOS", price: 20.08, days: 30, plat: "iOS" },
-          { label: "30 Days / Android (No Root)", price: 20.08, days: 30, plat: "Android" }
+          { label: "3 Days / iOS", price: 7.49, days: 3, plat: "iOS" },
+          { label: "3 Days / Android (No Root)", price: 7.49, days: 3, plat: "Android" },
+          { label: "7 Days / iOS", price: 10.37, days: 7, plat: "iOS" },
+          { label: "7 Days / Android (No Root)", price: 10.37, days: 7, plat: "Android" },
+          { label: "30 Days / iOS", price: 18.08, days: 30, plat: "iOS" },
+          { label: "30 Days / Android (No Root)", price: 18.08, days: 30, plat: "Android" }
         ]
       },
       {
@@ -270,11 +321,11 @@
         platforms: ["iOS"], rec: true, certNote: true,
         desc: "EG Fluorite runs on iOS (signing certificate required).",
         options: [
-          { label: "1 Day", price: 6.34, days: 1, plat: "iOS" },
-          { label: "7 Days", price: 8.14, days: 7, plat: "iOS" },
-          { label: "30 Days", price: 13.09, days: 30, plat: "iOS" },
-          { label: "LifeTime", price: 24.34, days: null, plat: "iOS" },
-          { label: "Unlimited Keys 30 Days Access", price: 62.59, days: 30, plat: "iOS" }
+          { label: "1 Day", price: 4.34, days: 1, plat: "iOS" },
+          { label: "7 Days", price: 6.14, days: 7, plat: "iOS" },
+          { label: "30 Days", price: 11.09, days: 30, plat: "iOS" },
+          { label: "LifeTime", price: 22.34, days: null, plat: "iOS" },
+          { label: "Unlimited Keys 30 Days Access", price: 63.99, days: 30, plat: "iOS" }
         ]
       },
       {
@@ -282,14 +333,14 @@
         platforms: ["Android"], rec: true, certNote: false,
         desc: "K.O.S for 8 Ball Pool.",
         options: [
-          { label: "1 Day [MOD]", price: 8.14, days: 1, plat: "Android" },
-          { label: "1 Day [Virtual]", price: 8.14, days: 1, plat: "Android" },
-          { label: "7 Days [MOD]", price: 12.19, days: 7, plat: "Android" },
-          { label: "7 Days [Virtual]", price: 13.99, days: 7, plat: "Android" },
-          { label: "15 Days [MOD]", price: 18.04, days: 15, plat: "Android" },
-          { label: "15 Days [Virtual]", price: 19.84, days: 15, plat: "Android" },
-          { label: "30 Days [MOD]", price: 23.44, days: 30, plat: "Android" },
-          { label: "30 Days [Virtual]", price: 27.49, days: 30, plat: "Android" }
+          { label: "1 Day [MOD]", price: 6.14, days: 1, plat: "Android" },
+          { label: "1 Day [Virtual]", price: 6.14, days: 1, plat: "Android" },
+          { label: "7 Days [MOD]", price: 10.19, days: 7, plat: "Android" },
+          { label: "7 Days [Virtual]", price: 11.99, days: 7, plat: "Android" },
+          { label: "15 Days [MOD]", price: 16.04, days: 15, plat: "Android" },
+          { label: "15 Days [Virtual]", price: 17.84, days: 15, plat: "Android" },
+          { label: "30 Days [MOD]", price: 21.44, days: 30, plat: "Android" },
+          { label: "30 Days [Virtual]", price: 25.49, days: 30, plat: "Android" }
         ]
       },
       {
@@ -297,10 +348,10 @@
         platforms: ["Android"], rec: false, certNote: false,
         desc: "Aim King & (Non-root) for 8 Ball Pool on Android.",
         options: [
-          { label: "1 Day", price: 7.24, days: 1, plat: "Android" },
-          { label: "7 Days", price: 13.09, days: 7, plat: "Android" },
-          { label: "30 Days", price: 20.74, days: 30, plat: "Android" },
-          { label: "90 Days", price: 31.99, days: 90, plat: "Android" }
+          { label: "1 Day", price: 5.24, days: 1, plat: "Android" },
+          { label: "7 Days", price: 11.09, days: 7, plat: "Android" },
+          { label: "30 Days", price: 18.74, days: 30, plat: "Android" },
+          { label: "90 Days", price: 29.99, days: 90, plat: "Android" }
         ]
       }
     ];
@@ -318,13 +369,15 @@
         browse: "Vezi moduri", live: "● Livrare pe WhatsApp", search: "Caută moduri",
         all: "Toate", allPlatforms: "Toate platformele", inStock: "În stoc",
         title: "Toate modurile", cert: "iOS necesită certificat de semnare",
-        from: "de la", mods: "moduri", rec: "Recomandat", orders: "Comenzile mele",
+        from: "de la", mods: "moduri", rec: "Recomandat", sale: "-10% OFERTĂ", orders: "Comenzile mele",
         emptyOrders: "Nu ai comenzi încă.", buy: "Comandă pe WhatsApp", youPay: "De plată",
         chooseDuration: "Alege durata", options: "opțiuni",
         choosePayment: "Alege metoda de plată",
         pscType: "Alege tipul de Paysafecard",
         pscTransfer: "Transfer", pscCode: "Cod",
         bankTransfer: "Transfer bancar",
+        promoText: "❄️ Ofertă de iarnă: <strong>-10% la toate produsele</strong> până pe <strong>20 ianuarie 2027</strong>!",
+        promoEnded: "Oferta de -10% s-a încheiat pe 20 ianuarie 2027.",
         notice: "ℹ️ <strong>Important:</strong> Plata, cheia de licență și linkul de descărcare vor fi oferite pe <strong>WhatsApp (+40 754 574 794)</strong> după confirmarea plății.",
         waNote: "✓ Plata, cheia și linkul de descărcare vor fi oferite pe WhatsApp după plată."
       },
@@ -332,13 +385,15 @@
         browse: "Browse mods", live: "● WhatsApp delivery", search: "Search mods",
         all: "All", allPlatforms: "All platforms", inStock: "In stock",
         title: "All Mods", cert: "iOS needs a signing certificate",
-        from: "from", mods: "mods", rec: "Recommended", orders: "My orders",
+        from: "from", mods: "mods", rec: "Recommended", sale: "-10% OFFER", orders: "My orders",
         emptyOrders: "No orders yet.", buy: "Order on WhatsApp", youPay: "You pay",
         chooseDuration: "Choose how long", options: "options",
         choosePayment: "Choose payment method",
         pscType: "Choose Paysafecard type",
         pscTransfer: "Transfer", pscCode: "Code",
         bankTransfer: "Bank Transfer",
+        promoText: "❄️ Winter offer: <strong>-10% off all products</strong> until <strong>January 20, 2027</strong>!",
+        promoEnded: "The -10% offer ended on January 20, 2027.",
         notice: "ℹ️ <strong>Important:</strong> Payment, license key, and download link will be provided on <strong>WhatsApp (+40 754 574 794)</strong> after payment confirmation.",
         waNote: "✓ Payment, key, and download link will be provided on WhatsApp after payment."
       }
@@ -354,6 +409,18 @@
 
     function genOrderId() {
       return "KXS-" + Math.floor(100000 + Math.random() * 900000);
+    }
+
+    function renderPromoBanner() {
+      const t = I18N[state.lang];
+      const el = document.getElementById("promoBanner");
+      if (isPromoActive()) {
+        el.style.display = "flex";
+        el.innerHTML = `<span>${t.promoText}</span><span class="promo-tag">-10%</span>`;
+      } else {
+        el.style.display = "flex";
+        el.innerHTML = `<span>${t.promoEnded}</span>`;
+      }
     }
 
     function renderChips() {
@@ -386,9 +453,11 @@
     function renderCatalog() {
       const t = I18N[state.lang];
       const list = filteredProducts();
-      const minPrice = Math.min(...PRODUCTS.flatMap(p => p.options.map(o => o.price))).toFixed(2);
+      const promo = isPromoActive();
+      const minBase = Math.min(...PRODUCTS.flatMap(p => p.options.map(o => o.price)));
+      const minFinal = getFinalPrice(minBase).toFixed(2);
       document.getElementById("pageTitle").textContent = t.title;
-      document.getElementById("pageSub").textContent = `${list.length} ${t.mods}, ${t.from} €${minPrice}`;
+      document.getElementById("pageSub").textContent = `${list.length} ${t.mods}, ${t.from} €${minFinal}`;
 
       const groups = ["Free Fire", "8 Ball Pool"];
       const container = document.getElementById("catalog");
@@ -399,7 +468,8 @@
           <div class="cat-head"><h2>${game}</h2><span>${items.length} ${t.mods}</span></div>
           <div class="list">
             ${items.map(p => {
-              const start = Math.min(...p.options.map(o => o.price)).toFixed(2);
+              const startBase = Math.min(...p.options.map(o => o.price));
+              const startFinal = getFinalPrice(startBase).toFixed(2);
               return `
                 <button class="card" data-id="${p.id}">
                   <div class="badge-box">${p.code}<small>KUANX</small></div>
@@ -407,10 +477,14 @@
                     <div class="card-title">${p.name}</div>
                     <div class="tags">
                       ${p.rec ? `<span class="pill">${t.rec}</span>` : ""}
+                      ${promo ? `<span class="pill pill-sale">${t.sale}</span>` : ""}
                       <span class="muted" style="margin:0">${p.game} • ${p.platforms.join(", ")}</span>
                     </div>
                     ${p.certNote ? `<div class="muted">${t.cert}</div>` : ""}
-                    <div class="price">${t.from} €${start}</div>
+                    <div class="price">
+                      ${promo ? `<span class="old-price">€${startBase.toFixed(2)}</span>` : ""}
+                      ${t.from} €${startFinal}
+                    </div>
                   </div>
                   <div class="chev">›</div>
                 </button>
@@ -429,6 +503,7 @@
       const p = PRODUCTS.find(x => x.id === id);
       if (!p) return;
       const t = I18N[state.lang];
+      const promo = isPromoActive();
       let selected = 0;
       let payMethod = "Paysafecard";
       let pscOption = "Transfer";
@@ -438,7 +513,8 @@
 
       function paint() {
         const opt = p.options[selected];
-        const perDayText = opt.days ? `€${(opt.price / opt.days).toFixed(2)} / day` : "One-time";
+        const finalPrice = getFinalPrice(opt.price);
+        const perDayText = opt.days ? `€${(finalPrice / opt.days).toFixed(2)} / day` : "One-time";
         const paymentDisplay = payMethod === "Paysafecard"
           ? `Paysafecard (${pscOption})`
           : "Transfer bancar";
@@ -448,6 +524,7 @@
             <div>
               <span class="pill">● In stock</span>
               ${p.rec ? `<span class="pill">${t.rec}</span>` : ""}
+              ${promo ? `<span class="pill pill-sale">${t.sale}</span>` : ""}
               <h2 style="margin:10px 0 4px">${p.name}</h2>
               <div class="muted" style="margin:0">Runs on ${p.platforms.join(" & ")}</div>
             </div>
@@ -458,13 +535,19 @@
 
           <div class="cat-head"><strong>${t.chooseDuration}</strong><span>${p.options.length} ${t.options}</span></div>
           <div class="opts">
-            ${p.options.map((o, i) => `
-              <button class="opt ${i === selected ? "active" : ""}" data-i="${i}">
-                <div>${o.label}</div>
-                <strong>€${o.price.toFixed(2)}</strong>
-                <small>${o.days ? `€${(o.price / o.days).toFixed(2)} / day` : "One-time"}</small>
-              </button>
-            `).join("")}
+            ${p.options.map((o, i) => {
+              const oFinal = getFinalPrice(o.price);
+              return `
+                <button class="opt ${i === selected ? "active" : ""}" data-i="${i}">
+                  <div>${o.label}</div>
+                  <strong>
+                    ${promo ? `<span class="old-price" style="font-size:0.85rem">€${o.price.toFixed(2)}</span>` : ""}
+                    €${oFinal.toFixed(2)}
+                  </strong>
+                  <small>${o.days ? `€${(oFinal / o.days).toFixed(2)} / day` : "One-time"}</small>
+                </button>
+              `;
+            }).join("")}
           </div>
 
           <div class="cat-head" style="margin-top:8px"><strong>${t.choosePayment}</strong></div>
@@ -484,7 +567,10 @@
           <div class="checkout">
             <div>
               <div class="muted" style="margin:0">${t.youPay}</div>
-              <strong style="font-size:1.35rem">€${opt.price.toFixed(2)}</strong>
+              <strong style="font-size:1.35rem">
+                ${promo ? `<span class="old-price" style="font-size:1rem">€${opt.price.toFixed(2)}</span>` : ""}
+                €${finalPrice.toFixed(2)}
+              </strong>
               <div class="muted" style="margin:0">${opt.label} • ${opt.plat} (${perDayText})</div>
               <div class="muted" style="margin:2px 0 0">${paymentDisplay}</div>
             </div>
@@ -510,6 +596,9 @@
           const finalPayment = payMethod === "Paysafecard"
             ? `Paysafecard (${pscOption})`
             : "Transfer bancar";
+          const priceLine = promo
+            ? `€${finalPrice.toFixed(2)} (-10% from €${opt.price.toFixed(2)}, until 20.01.2027)`
+            : `€${finalPrice.toFixed(2)}`;
 
           const message =
 `KUANXSTORE (@kuanxsell) - New Order
@@ -519,13 +608,13 @@ Game: ${p.game}
 Mod: ${p.name}
 Duration / Period: ${durationPeriod}
 Platform: ${opt.plat}
-Price: €${opt.price.toFixed(2)}
+Price: ${priceLine}
 Payment Method: ${finalPayment}`;
 
           state.orders.unshift({
             name: p.name,
             label: opt.label,
-            price: opt.price.toFixed(2),
+            price: finalPrice.toFixed(2),
             key: orderId,
             pay: finalPayment
           });
@@ -559,10 +648,55 @@ Payment Method: ${finalPayment}`;
       document.getElementById("liveLabel").textContent = t.live;
       document.getElementById("searchInput").placeholder = t.search;
       document.getElementById("globalNotice").innerHTML = t.notice;
+      renderPromoBanner();
       renderChips();
       renderCatalog();
       renderOrders();
     }
+
+    // Snowfall effect
+    (function initSnow() {
+      const canvas = document.getElementById("snowCanvas");
+      const ctx = canvas.getContext("2d");
+      let w = 0, h = 0;
+      const flakes = Array.from({ length: 65 }, () => ({
+        x: Math.random(),
+        y: Math.random(),
+        r: 1 + Math.random() * 2.4,
+        v: 0.4 + Math.random() * 1.1,
+        drift: (Math.random() - 0.5) * 0.4,
+        alpha: 0.35 + Math.random() * 0.55
+      }));
+
+      function resize() {
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        w = window.innerWidth;
+        h = window.innerHeight;
+        canvas.width = w * dpr;
+        canvas.height = h * dpr;
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
+
+      function tick() {
+        ctx.clearRect(0, 0, w, h);
+        for (const f of flakes) {
+          f.y += f.v / h * 180;
+          f.x += f.drift / w * 120;
+          if (f.y > 1.02) { f.y = -0.02; f.x = Math.random(); }
+          if (f.x > 1.02) f.x = -0.02;
+          if (f.x < -0.02) f.x = 1.02;
+          ctx.beginPath();
+          ctx.arc(f.x * w, f.y * h, f.r, 0, Math.PI * 2);
+          ctx.fillStyle = `rgba(255, 255, 255, ${f.alpha})`;
+          ctx.fill();
+        }
+        requestAnimationFrame(tick);
+      }
+
+      resize();
+      window.addEventListener("resize", resize);
+      requestAnimationFrame(tick);
+    })();
 
     document.getElementById("langSelect").onchange = e => { state.lang = e.target.value; renderAll(); };
     document.getElementById("searchInput").oninput = e => { state.search = e.target.value; renderCatalog(); };
