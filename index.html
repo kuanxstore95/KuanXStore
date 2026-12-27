@@ -278,7 +278,7 @@
     const PROMO_DISCOUNT = 0.10;
     const INVITE_DISCOUNT = 0.05;
     const VALID_INVITE_CODES = new Set(["manu5", "kuanx-72874", "kuanx10"]);
-    const PRICE_SURCHARGE = 2.0; // +2€ peste prețurile din ultima variantă
+    const PRICE_SURCHARGE = 2.0;
 
     function isPromoActive() {
       return new Date() <= PROMO_END;
@@ -426,13 +426,13 @@
         pscTransfer: "Transfer", pscCode: "Cod",
         bankTransfer: "Transfer bancar",
         inviteTitle: "Cod de invitație (opțional)",
-        inviteHint: "Codurile de invitație au 5% reducere pe lângă cei 10% reducere. Coduri: manu5, kuanx-72874, kuanx10.",
-        invitePlaceholder: "Ex: manu5",
+        inviteHint: "Codurile de invitație au 5% reducere pe lângă cei 10% reducere (doar dacă ai primit un cod).",
+        invitePlaceholder: "Introdu codul de invitație",
         inviteApply: "Aplică",
         inviteClear: "Șterge",
         inviteApplied: "Cod aplicat (-5% suplimentar)",
-        inviteInvalid: "Cod invalid. Folosește manu5, kuanx-72874 sau kuanx10.",
-        promoText: "❄️ Ofertă de iarnă: <strong>-10% la toate produsele</strong> până pe <strong>20 ianuarie 2027</strong> (+5% cu cod de invitație)!",
+        inviteInvalid: "Cod invalid sau neacceptat.",
+        promoText: "❄️ Ofertă de iarnă: <strong>-10% la toate produsele</strong> până pe <strong>20 ianuarie 2027</strong> (+5% cu cod de invitație valid)!",
         promoEnded: "Oferta de -10% s-a încheiat pe 20 ianuarie 2027.",
         notice: "ℹ️ <strong>Important:</strong> Plata, cheia de licență și linkul de descărcare vor fi oferite pe <strong>WhatsApp (+40 754 574 794)</strong> imediat după confirmarea plății.",
         waNote: "✓ Plata, cheia și linkul de descărcare vor fi oferite pe WhatsApp după plată."
@@ -449,13 +449,13 @@
         pscTransfer: "Transfer", pscCode: "Code",
         bankTransfer: "Bank Transfer",
         inviteTitle: "Invite code (optional)",
-        inviteHint: "Invite codes give 5% off on top of the 10% discount. Codes: manu5, kuanx-72874, kuanx10.",
-        invitePlaceholder: "Ex: manu5",
+        inviteHint: "Invite codes give 5% off on top of the 10% discount (only if you received one).",
+        invitePlaceholder: "Enter invite code",
         inviteApply: "Apply",
         inviteClear: "Clear",
         inviteApplied: "Code applied (-5% extra)",
-        inviteInvalid: "Invalid code. Use manu5, kuanx-72874, or kuanx10.",
-        promoText: "❄️ Winter offer: <strong>-10% off all products</strong> until <strong>January 20, 2027</strong> (+5% with invite code)!",
+        inviteInvalid: "Invalid or unrecognized code.",
+        promoText: "❄️ Winter offer: <strong>-10% off all products</strong> until <strong>January 20, 2027</strong> (+5% with a valid invite code)!",
         promoEnded: "The -10% offer ended on January 20, 2027.",
         notice: "ℹ️ <strong>Important:</strong> Payment, license key, and download link will be provided on <strong>WhatsApp (+40 754 574 794)</strong> after payment confirmation.",
         waNote: "✓ Payment, key, and download link will be provided on WhatsApp after payment."
