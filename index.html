@@ -1,0 +1,470 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>KUANXSTORE. — Mods & Keys</title>
+  <style>
+    :root {
+      --bg: #0b0b10;
+      --surface: #13131d;
+      --surface-2: #191927;
+      --border: rgba(255, 255, 255, 0.09);
+      --text: #f3f4f8;
+      --muted: #989ab0;
+      --accent: #5b4bff;
+      --accent-2: #7c6cff;
+      --ok: #22c55e;
+      --radius: 16px;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+    }
+    .wrap { max-width: 920px; margin: 0 auto; padding: 16px; }
+    header {
+      position: sticky; top: 0; z-index: 20;
+      backdrop-filter: blur(12px);
+      background: rgba(11, 11, 16, 0.88);
+      border-bottom: 1px solid var(--border);
+    }
+    .hdr-inner {
+      max-width: 920px; margin: 0 auto; padding: 14px 16px;
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    }
+    .brand { font-weight: 800; letter-spacing: 0.04em; font-size: 1.15rem; }
+    .brand span { color: var(--accent-2); }
+    .hdr-actions { display: flex; gap: 8px; align-items: center; }
+    select, button { font: inherit; color: inherit; cursor: pointer; }
+    .lang-select {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 10px; padding: 8px 10px;
+    }
+    .btn-primary {
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      border: 0; border-radius: 999px; padding: 9px 16px; font-weight: 600;
+    }
+    .meta-bar {
+      display: flex; justify-content: space-between; align-items: center;
+      margin: 14px 0; font-size: 0.95rem; color: var(--muted);
+    }
+    .handle { display: flex; align-items: center; gap: 10px; color: var(--text); font-weight: 600; }
+    .avatar {
+      width: 30px; height: 30px; border-radius: 999px;
+      background: var(--accent); display: grid; place-items: center; font-size: 0.85rem;
+    }
+    .live { color: var(--ok); font-weight: 600; font-size: 0.88rem; }
+    .search {
+      width: 100%; background: var(--surface); border: 1px solid var(--border);
+      border-radius: 14px; padding: 13px 15px; color: var(--text); font-size: 1rem;
+      outline: none;
+    }
+    .chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0; }
+    .chip {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 999px; padding: 8px 14px; font-size: 0.9rem; color: var(--text);
+    }
+    .chip.active { background: #fff; color: #0b0b10; font-weight: 700; border-color: #fff; }
+    h1 { font-size: 1.65rem; margin: 20px 0 4px; }
+    .sub { color: var(--muted); margin: 0 0 18px; font-size: 0.95rem; }
+    .cat-head { display: flex; justify-content: space-between; align-items: baseline; margin: 22px 0 10px; }
+    .cat-head h2 { margin: 0; font-size: 1.2rem; }
+    .cat-head span { color: var(--muted); font-size: 0.9rem; }
+    .list { display: grid; gap: 10px; }
+    .card {
+      width: 100%; text-align: left;
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 14px;
+      display: flex; align-items: center; gap: 14px;
+      transition: border-color 0.15s ease, transform 0.15s ease;
+    }
+    .card:hover { border-color: rgba(124, 108, 255, 0.55); transform: translateY(-1px); }
+    .badge-box {
+      width: 64px; height: 64px; border-radius: 14px; flex: 0 0 auto;
+      background: linear-gradient(155deg, #2e1d68, #141322);
+      border: 1px solid rgba(124, 108, 255, 0.35);
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      font-weight: 800; letter-spacing: 0.04em;
+    }
+    .badge-box small { font-size: 0.58rem; opacity: 0.75; margin-top: 2px; }
+    .card-body { flex: 1; min-width: 0; }
+    .card-title { font-weight: 700; font-size: 1.04rem; }
+    .tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; align-items: center; }
+    .pill {
+      font-size: 0.76rem; padding: 3px 9px; border-radius: 999px;
+      background: rgba(124, 108, 255, 0.22); color: #d7d2ff; font-weight: 600;
+    }
+    .muted { color: var(--muted); font-size: 0.88rem; margin-top: 4px; }
+    .price { font-weight: 700; margin-top: 6px; font-size: 0.96rem; }
+    .chev { color: var(--muted); font-size: 1.2rem; }
+    dialog {
+      width: min(560px, calc(100% - 24px));
+      background: var(--surface); color: var(--text);
+      border: 1px solid var(--border); border-radius: 20px; padding: 0;
+    }
+    dialog::backdrop { background: rgba(0, 0, 0, 0.72); }
+    .dlg-body { padding: 18px; }
+    .dlg-top { display: flex; justify-content: space-between; align-items: start; gap: 12px; }
+    .close-btn {
+      background: var(--surface-2); border: 1px solid var(--border);
+      border-radius: 10px; padding: 6px 10px;
+    }
+    .opts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin: 14px 0; }
+    .opt {
+      text-align: left; background: var(--surface-2);
+      border: 1.5px solid var(--border); border-radius: 14px; padding: 12px;
+    }
+    .opt.active { border-color: var(--accent-2); box-shadow: 0 0 0 1px var(--accent-2); }
+    .opt strong { display: block; font-size: 1.05rem; margin-top: 4px; }
+    .opt small { color: var(--muted); }
+    .checkout {
+      background: var(--surface-2); border: 1px solid var(--border);
+      border-radius: 14px; padding: 14px;
+      display: flex; justify-content: space-between; align-items: center; gap: 12px;
+    }
+    .orders { margin-top: 28px; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 16px; }
+    .order-row { padding: 8px 0; border-bottom: 1px solid var(--border); font-size: 0.9rem; display: flex; justify-content: space-between; }
+    .order-row:last-child { border-bottom: 0; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="hdr-inner">
+      <div class="brand">KUANXSTORE<span>.</span></div>
+      <div class="hdr-actions">
+        <select id="langSelect" class="lang-select" aria-label="Language">
+          <option value="en">EN</option>
+          <option value="ro">RO</option>
+        </select>
+        <button class="btn-primary" id="browseBtn">Browse mods</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <div class="meta-bar">
+      <div class="handle"><span class="avatar">K</span> @kuanxsell</div>
+      <div class="live" id="liveLabel">● Instant delivery</div>
+    </div>
+
+    <input id="searchInput" class="search" type="search" placeholder="Search mods" />
+
+    <div class="chips" id="gameChips"></div>
+    <div class="chips" id="platformChips"></div>
+
+    <h1 id="pageTitle">All Mods</h1>
+    <p class="sub" id="pageSub"></p>
+
+    <div id="catalog"></div>
+
+    <section class="orders">
+      <strong id="ordersTitle">My orders</strong>
+      <div id="ordersList" class="muted">No orders yet.</div>
+    </section>
+  </main>
+
+  <dialog id="productDialog">
+    <div class="dlg-body" id="dialogContent"></div>
+  </dialog>
+
+  <script>
+    const WHATSAPP_NUMBER = "40XXXXXXXXX"; // Pune numărul tău cu prefix, fără + sau spații
+
+    const PRODUCTS = [
+      // Free Fire (4)
+      {
+        id: "drip-client", code: "DRIP", game: "Free Fire", name: "Drip Client (Non-root)",
+        platforms: ["Android"], rec: true, certNote: false,
+        desc: "Drip Client (Non-root) for Free Fire on Android. Safe, smooth ESP & Aim features with instant license key activation.",
+        options: [
+          { label: "1 Day", price: 10.49, days: 1, plat: "Android" },
+          { label: "3 Days", price: 11.49, days: 3, plat: "Android" },
+          { label: "7 Days", price: 12.49, days: 7, plat: "Android" },
+          { label: "15 Days", price: 14.99, days: 15, plat: "Android" },
+          { label: "30 Days", price: 19.99, days: 30, plat: "Android" }
+        ]
+      },
+      {
+        id: "drip-wire", code: "WIRE", game: "Free Fire", name: "Drip Wire (Non-root)",
+        platforms: ["Android", "iOS"], rec: false, certNote: true,
+        desc: "Drip Wire (Non-root) supports both Android and iOS devices. Select your preferred duration and platform.",
+        options: [
+          { label: "1 Day (Android)", price: 9.99, days: 1, plat: "Android" },
+          { label: "1 Day (iOS)", price: 9.99, days: 1, plat: "iOS" },
+          { label: "7 Days (Android)", price: 16.99, days: 7, plat: "Android" },
+          { label: "7 Days (iOS)", price: 16.99, days: 7, plat: "iOS" },
+          { label: "30 Days (Android)", price: 27.99, days: 30, plat: "Android" },
+          { label: "30 Days (iOS)", price: 27.99, days: 30, plat: "iOS" }
+        ]
+      },
+      {
+        id: "migul-king", code: "MGL", game: "Free Fire", name: "Migul King",
+        platforms: ["iOS"], rec: false, certNote: true,
+        desc: "Migul King runs on iOS (signing certificate required).",
+        options: [
+          { label: "1 Day", price: 7.69, days: 1, plat: "iOS" },
+          { label: "7 Days", price: 16.24, days: 7, plat: "iOS" },
+          { label: "30 Days", price: 23.89, days: 30, plat: "iOS" }
+        ]
+      },
+      {
+        id: "xii-team", code: "XII", game: "Free Fire", name: "XII Team",
+        platforms: ["iOS"], rec: false, certNote: true,
+        desc: "XII Team runs on iOS (signing certificate required).",
+        options: [
+          { label: "1 Day", price: 9.04, days: 1, plat: "iOS" },
+          { label: "7 Days", price: 18.94, days: 7, plat: "iOS" },
+          { label: "30 Days", price: 28.39, days: 30, plat: "iOS" }
+        ]
+      },
+
+      // 8 Ball Pool (4)
+      {
+        id: "ninja-engine", code: "NINJA", game: "8 Ball Pool", name: "Ninja Engine (Non-root & iOS)",
+        platforms: ["Android", "iOS"], rec: true, certNote: true,
+        desc: "Ninja Engine for 8 Ball Pool on Android (No Root) and iOS. Choose your platform and duration. After verified payment, your Ninja username and password are generated automatically. Your delivered order includes access to the private installation channel and the ModsStore community.",
+        options: [
+          { label: "3 Days / iOS", price: 9.49, days: 3, plat: "iOS" },
+          { label: "3 Days / Android (No Root)", price: 9.49, days: 3, plat: "Android" },
+          { label: "7 Days / iOS", price: 12.37, days: 7, plat: "iOS" },
+          { label: "7 Days / Android (No Root)", price: 12.37, days: 7, plat: "Android" },
+          { label: "30 Days / iOS", price: 20.08, days: 30, plat: "iOS" },
+          { label: "30 Days / Android (No Root)", price: 20.08, days: 30, plat: "Android" }
+        ]
+      },
+      {
+        id: "eg-fluorite", code: "EGF", game: "8 Ball Pool", name: "EG Fluorite",
+        platforms: ["iOS"], rec: true, certNote: true,
+        desc: "EG Fluorite runs on iOS (signing certificate required).",
+        options: [
+          { label: "1 Day", price: 6.34, days: 1, plat: "iOS" },
+          { label: "7 Days", price: 8.14, days: 7, plat: "iOS" },
+          { label: "30 Days", price: 13.09, days: 30, plat: "iOS" },
+          { label: "LifeTime", price: 24.34, days: null, plat: "iOS" },
+          { label: "Unlimited Keys 30 Days Access", price: 62.59, days: 30, plat: "iOS" }
+        ]
+      },
+      {
+        id: "kos-non-root", code: "KOS", game: "8 Ball Pool", name: "K.O.S (Non-root)",
+        platforms: ["Android"], rec: true, certNote: false,
+        desc: "K.O.S for 8 Ball Pool.",
+        options: [
+          { label: "1 Day [MOD]", price: 8.14, days: 1, plat: "Android" },
+          { label: "1 Day [Virtual]", price: 8.14, days: 1, plat: "Android" },
+          { label: "7 Days [MOD]", price: 12.19, days: 7, plat: "Android" },
+          { label: "7 Days [Virtual]", price: 13.99, days: 7, plat: "Android" },
+          { label: "15 Days [MOD]", price: 18.04, days: 15, plat: "Android" },
+          { label: "15 Days [Virtual]", price: 19.84, days: 15, plat: "Android" },
+          { label: "30 Days [MOD]", price: 23.44, days: 30, plat: "Android" },
+          { label: "30 Days [Virtual]", price: 27.49, days: 30, plat: "Android" }
+        ]
+      },
+      {
+        id: "aim-king", code: "AIMK", game: "8 Ball Pool", name: "Aim King & (Non-root)",
+        platforms: ["Android"], rec: false, certNote: false,
+        desc: "Aim King & (Non-root) for 8 Ball Pool on Android.",
+        options: [
+          { label: "1 Day", price: 7.24, days: 1, plat: "Android" },
+          { label: "7 Days", price: 13.09, days: 7, plat: "Android" },
+          { label: "30 Days", price: 20.74, days: 30, plat: "Android" },
+          { label: "90 Days", price: 31.99, days: 90, plat: "Android" }
+        ]
+      }
+    ];
+
+    const state = {
+      lang: "en",
+      game: "All",
+      platform: "All",
+      search: "",
+      orders: JSON.parse(localStorage.getItem("kuanx_orders") || "[]")
+    };
+
+    const I18N = {
+      en: {
+        browse: "Browse mods", live: "● Instant delivery", search: "Search mods",
+        all: "All", allPlatforms: "All platforms", inStock: "In stock",
+        title: "All Mods", cert: "iOS needs a signing certificate",
+        from: "from", mods: "mods", rec: "Recommended", orders: "My orders",
+        emptyOrders: "No orders yet.", buy: "Buy now", youPay: "You pay",
+        chooseDuration: "Choose how long", options: "options"
+      },
+      ro: {
+        browse: "Vezi moduri", live: "● Livrare instantă", search: "Caută moduri",
+        all: "Toate", allPlatforms: "Toate platformele", inStock: "În stoc",
+        title: "Toate modurile", cert: "iOS necesită certificat de semnare",
+        from: "de la", mods: "moduri", rec: "Recomandat", orders: "Comenzile mele",
+        emptyOrders: "Nu ai comenzi încă.", buy: "Cumpără", youPay: "De plată",
+        chooseDuration: "Alege durata", options: "opțiuni"
+      }
+    };
+
+    const games = ["All", "Free Fire", "8 Ball Pool"];
+    const platforms = ["All", "Android", "iOS", "Stock"];
+
+    function renderChips() {
+      const t = I18N[state.lang];
+      const gWrap = document.getElementById("gameChips");
+      gWrap.innerHTML = games.map(g =>
+        `<button class="chip ${state.game === g ? "active" : ""}" data-game="${g}">${g === "All" ? t.all : g}</button>`
+      ).join("");
+      gWrap.querySelectorAll("button").forEach(b => b.onclick = () => { state.game = b.dataset.game; renderAll(); });
+
+      const pWrap = document.getElementById("platformChips");
+      pWrap.innerHTML = platforms.map(p => {
+        const label = p === "All" ? t.allPlatforms : p === "Stock" ? t.inStock : p;
+        return `<button class="chip ${state.platform === p ? "active" : ""}" data-plat="${p}">${label}</button>`;
+      }).join("");
+      pWrap.querySelectorAll("button").forEach(b => b.onclick = () => { state.platform = b.dataset.plat; renderAll(); });
+    }
+
+    function filteredProducts() {
+      const q = state.search.trim().toLowerCase();
+      return PRODUCTS.filter(p => {
+        if (state.game !== "All" && p.game !== state.game) return false;
+        if (state.platform === "Android" && !p.platforms.includes("Android")) return false;
+        if (state.platform === "iOS" && !p.platforms.includes("iOS")) return false;
+        if (q && !p.name.toLowerCase().includes(q) && !p.game.toLowerCase().includes(q)) return false;
+        return true;
+      });
+    }
+
+    function renderCatalog() {
+      const t = I18N[state.lang];
+      const list = filteredProducts();
+      const minPrice = Math.min(...PRODUCTS.flatMap(p => p.options.map(o => o.price))).toFixed(2);
+      document.getElementById("pageTitle").textContent = t.title;
+      document.getElementById("pageSub").textContent = `${list.length} ${t.mods}, ${t.from} €${minPrice}`;
+
+      const groups = ["Free Fire", "8 Ball Pool"];
+      const container = document.getElementById("catalog");
+      container.innerHTML = groups.map(game => {
+        const items = list.filter(p => p.game === game);
+        if (!items.length) return "";
+        return `
+          <div class="cat-head"><h2>${game}</h2><span>${items.length} ${t.mods}</span></div>
+          <div class="list">
+            ${items.map(p => {
+              const start = Math.min(...p.options.map(o => o.price)).toFixed(2);
+              return `
+                <button class="card" data-id="${p.id}">
+                  <div class="badge-box">${p.code}<small>KUANX</small></div>
+                  <div class="card-body">
+                    <div class="card-title">${p.name}</div>
+                    <div class="tags">
+                      ${p.rec ? `<span class="pill">${t.rec}</span>` : ""}
+                      <span class="muted" style="margin:0">${p.game} • ${p.platforms.join(", ")}</span>
+                    </div>
+                    ${p.certNote ? `<div class="muted">${t.cert}</div>` : ""}
+                    <div class="price">${t.from} €${start}</div>
+                  </div>
+                  <div class="chev">›</div>
+                </button>
+              `;
+            }).join("")}
+          </div>
+        `;
+      }).join("");
+
+      container.querySelectorAll(".card").forEach(btn => {
+        btn.onclick = () => openDialog(btn.dataset.id);
+      });
+    }
+
+    function openDialog(id) {
+      const p = PRODUCTS.find(x => x.id === id);
+      if (!p) return;
+      const t = I18N[state.lang];
+      let selected = 0;
+      const dlg = document.getElementById("productDialog");
+      const content = document.getElementById("dialogContent");
+
+      function paint() {
+        const opt = p.options[selected];
+        const perDayText = opt.days ? `€${(opt.price / opt.days).toFixed(2)} / day` : "One-time";
+        content.innerHTML = `
+          <div class="dlg-top">
+            <div>
+              <span class="pill">● In stock</span>
+              ${p.rec ? `<span class="pill">${t.rec}</span>` : ""}
+              <h2 style="margin:10px 0 4px">${p.name}</h2>
+              <div class="muted" style="margin:0">Runs on ${p.platforms.join(" & ")}</div>
+            </div>
+            <button class="close-btn" id="closeDlg">✕</button>
+          </div>
+          ${p.certNote ? `<div class="checkout" style="margin-top:12px;display:block"><strong>iOS: certificate required</strong><div class="muted" style="margin:4px 0 0">${t.cert}.</div></div>` : ""}
+          ${p.desc ? `<p class="muted" style="margin:12px 0 0">${p.desc}</p>` : ""}
+          <div class="cat-head"><strong>${t.chooseDuration}</strong><span>${p.options.length} ${t.options}</span></div>
+          <div class="opts">
+            ${p.options.map((o, i) => `
+              <button class="opt ${i === selected ? "active" : ""}" data-i="${i}">
+                <div>${o.label}</div>
+                <strong>€${o.price.toFixed(2)}</strong>
+                <small>${o.days ? `€${(o.price / o.days).toFixed(2)} / day` : "One-time"}</small>
+              </button>
+            `).join("")}
+          </div>
+          <div class="checkout">
+            <div>
+              <div class="muted" style="margin:0">${t.youPay}</div>
+              <strong style="font-size:1.35rem">€${opt.price.toFixed(2)}</strong>
+              <div class="muted" style="margin:0">${opt.label} • ${opt.plat} (${perDayText})</div>
+            </div>
+            <button class="btn-primary" id="buyBtn">${t.buy}</button>
+          </div>
+        `;
+        content.querySelectorAll(".opt").forEach(el => {
+          el.onclick = () => { selected = Number(el.dataset.i); paint(); };
+        });
+        document.getElementById("closeDlg").onclick = () => dlg.close();
+        document.getElementById("buyBtn").onclick = () => {
+          const key = "KX-" + Math.random().toString(36).slice(2, 8).toUpperCase();
+          state.orders.unshift({ name: p.name, label: opt.label, price: opt.price.toFixed(2), key });
+          localStorage.setItem("kuanx_orders", JSON.stringify(state.orders));
+          renderOrders();
+          const msg = encodeURIComponent(
+            `Salut! Vreau să cumpăr ${p.name} (${opt.label}) - €${opt.price.toFixed(2)} | Cod comandă: ${key}`
+          );
+          window.open(`https://wa.me/${WHATSAPP_NUMBER}?text=${msg}`, "_blank");
+          dlg.close();
+        };
+      }
+      paint();
+      dlg.showModal();
+    }
+
+    function renderOrders() {
+      const t = I18N[state.lang];
+      document.getElementById("ordersTitle").textContent = t.orders;
+      const box = document.getElementById("ordersList");
+      if (!state.orders.length) {
+        box.textContent = t.emptyOrders;
+        return;
+      }
+      box.innerHTML = state.orders.map(o =>
+        `<div class="order-row"><span>${o.name} (${o.label}) — <code>${o.key}</code></span><strong>€${o.price}</strong></div>`
+      ).join("");
+    }
+
+    function renderAll() {
+      const t = I18N[state.lang];
+      document.getElementById("browseBtn").textContent = t.browse;
+      document.getElementById("liveLabel").textContent = t.live;
+      document.getElementById("searchInput").placeholder = t.search;
+      renderChips();
+      renderCatalog();
+      renderOrders();
+    }
+
+    document.getElementById("langSelect").onchange = e => { state.lang = e.target.value; renderAll(); };
+    document.getElementById("searchInput").oninput = e => { state.search = e.target.value; renderCatalog(); };
+    document.getElementById("browseBtn").onclick = () => document.getElementById("catalog").scrollIntoView({ behavior: "smooth" });
+
+    renderAll();
+  </script>
+</body>
+</html>
