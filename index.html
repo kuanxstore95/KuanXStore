@@ -16,6 +16,7 @@
       --accent-2: #7c6cff;
       --ok: #22c55e;
       --promo: #f59e0b;
+      --reseller: #8b5cf6;
       --radius: 16px;
     }
     * { box-sizing: border-box; }
@@ -108,6 +109,20 @@
       padding: 3px 9px;
       border-radius: 999px;
     }
+    .reseller-card {
+      background: linear-gradient(135deg, rgba(139, 92, 246, 0.22), rgba(91, 75, 255, 0.14));
+      border: 1px solid var(--reseller);
+      border-radius: var(--radius);
+      padding: 16px;
+      margin-top: 12px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .reseller-info h3 { margin: 0 0 4px; font-size: 1.1rem; color: #ede9fe; }
+    .reseller-info p { margin: 0; font-size: 0.88rem; color: #cbd5e1; }
     h1 { font-size: 1.65rem; margin: 20px 0 4px; }
     .sub { color: var(--muted); margin: 0 0 18px; font-size: 0.95rem; }
     .cat-head { display: flex; justify-content: space-between; align-items: baseline; margin: 18px 0 10px; }
@@ -137,10 +152,7 @@
       font-size: 0.76rem; padding: 3px 9px; border-radius: 999px;
       background: rgba(124, 108, 255, 0.22); color: #d7d2ff; font-weight: 600;
     }
-    .pill-sale {
-      background: rgba(245, 158, 11, 0.22);
-      color: #fde68a;
-    }
+    .pill-sale { background: rgba(245, 158, 11, 0.22); color: #fde68a; }
     .muted { color: var(--muted); font-size: 0.88rem; margin-top: 4px; }
     .price { font-weight: 700; margin-top: 6px; font-size: 0.96rem; }
     .old-price { text-decoration: line-through; color: var(--muted); font-weight: 500; margin-right: 6px; }
@@ -188,20 +200,11 @@
       padding: 12px;
       margin-top: 10px;
     }
-    .invite-row {
-      display: flex;
-      gap: 8px;
-      margin-top: 8px;
-    }
+    .invite-row { display: flex; gap: 8px; margin-top: 8px; }
     .invite-input {
-      flex: 1;
-      min-width: 0;
-      background: var(--bg);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 10px 12px;
-      font-size: 0.94rem;
-      outline: none;
+      flex: 1; min-width: 0; background: var(--bg);
+      border: 1px solid var(--border); border-radius: 12px;
+      padding: 10px 12px; font-size: 0.94rem; outline: none;
     }
     .invite-input:focus { border-color: var(--accent-2); }
     .invite-status { font-size: 0.84rem; margin-top: 6px; }
@@ -213,12 +216,7 @@
       display: flex; justify-content: space-between; align-items: center; gap: 12px;
       margin-top: 12px;
     }
-    .note-wa {
-      margin-top: 10px;
-      font-size: 0.85rem;
-      color: var(--ok);
-      font-weight: 500;
-    }
+    .note-wa { margin-top: 10px; font-size: 0.85rem; color: var(--ok); font-weight: 500; }
     .orders { margin-top: 28px; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 16px; }
     .order-row { padding: 8px 0; border-bottom: 1px solid var(--border); font-size: 0.9rem; display: flex; justify-content: space-between; gap: 8px; }
     .order-row:last-child { border-bottom: 0; }
@@ -253,6 +251,14 @@
 
     <div class="promo-banner" id="promoBanner"></div>
 
+    <div class="reseller-card">
+      <div class="reseller-info">
+        <h3>🚀 Devino Reseller KUANXSTORE</h3>
+        <p>Căutăm parteneri. Preț: <strong>100€</strong>. Beneficiezi de reduceri foarte mari la toate hack-urile/modurile.</p>
+      </div>
+      <button class="btn-primary" id="resellerBtn">Contactează acum</button>
+    </div>
+
     <div class="info-banner" id="globalNotice">
       ℹ️ <strong>Important:</strong> Plata, cheia de licență și linkul de descărcare vor fi oferite pe <strong>WhatsApp (+40 754 574 794)</strong> imediat după confirmarea plății.
     </div>
@@ -274,19 +280,14 @@
 
   <script>
     const WHATSAPP_NUMBER = "40754574794";
-    const PROMO_END = new Date(2027, 0, 20, 23, 59, 59); // 20 ianuarie 2027
+    const PROMO_END = new Date(2027, 0, 20, 23, 59, 59);
     const PROMO_DISCOUNT = 0.10;
     const INVITE_DISCOUNT = 0.05;
     const VALID_INVITE_CODES = new Set(["manu5", "kuanx-72874", "kuanx10"]);
-    const PRICE_SURCHARGE = 2.0; // +2€ peste prețurile din ultima variantă
+    const PRICE_SURCHARGE = 2.0;
 
-    function isPromoActive() {
-      return new Date() <= PROMO_END;
-    }
-
-    function normalizeInviteCode(val) {
-      return (val || "").trim().toLowerCase();
-    }
+    function isPromoActive() { return new Date() <= PROMO_END; }
+    function normalizeInviteCode(val) { return (val || "").trim().toLowerCase(); }
 
     function getFinalPrice(basePrice, hasInvite) {
       let price = basePrice;
@@ -296,7 +297,6 @@
     }
 
     const RAW_PRODUCTS = [
-      // Free Fire (4)
       {
         id: "drip-client", code: "DRIP", game: "Free Fire", name: "Drip Client (Non-root)",
         platforms: ["Android"], rec: true, certNote: false,
@@ -342,8 +342,6 @@
           { label: "30 Days", price: 26.39, days: 30, plat: "iOS" }
         ]
       },
-
-      // 8 Ball Pool (4)
       {
         id: "ninja-engine", code: "NINJA", game: "8 Ball Pool", name: "Ninja Engine (Non-root & iOS)",
         platforms: ["Android", "iOS"], rec: true, certNote: true,
@@ -399,10 +397,7 @@
 
     const PRODUCTS = RAW_PRODUCTS.map(p => ({
       ...p,
-      options: p.options.map(o => ({
-        ...o,
-        price: Number((o.price + PRICE_SURCHARGE).toFixed(2))
-      }))
+      options: p.options.map(o => ({ ...o, price: Number((o.price + PRICE_SURCHARGE).toFixed(2)) }))
     }));
 
     const state = {
@@ -419,20 +414,23 @@
         all: "Toate", allPlatforms: "Toate platformele", inStock: "În stoc",
         title: "Toate modurile", cert: "iOS necesită certificat de semnare",
         from: "de la", mods: "moduri", rec: "Recomandat", sale: "-10% OFERTĂ", orders: "Comenzile mele",
+        resellerTitle: "🚀 Devino Reseller KUANXSTORE",
+        resellerDesc: "Căutăm parteneri. Preț: 100€. Beneficiezi de reduceri foarte mari la toate hack-urile/modurile.",
+        resellerBtn: "Contactează acum",
         emptyOrders: "Nu ai comenzi încă.", buy: "Comandă pe WhatsApp", youPay: "De plată",
         chooseDuration: "Alege durata", options: "opțiuni",
         choosePayment: "Alege metoda de plată",
         pscType: "Alege tipul de Paysafecard",
         pscTransfer: "Transfer", pscCode: "Cod",
         bankTransfer: "Transfer bancar",
-        inviteTitle: "Cod de invitație (opțional)",
-        inviteHint: "Codurile de invitație au 5% reducere pe lângă cei 10% reducere. Coduri: manu5, kuanx-72874, kuanx10.",
-        invitePlaceholder: "Ex: manu5",
+        inviteTitle: "Cod promoțional (opțional)",
+        inviteHint: "Codurile promoționale oferă 5% reducere pe lângă cei 10% reducere.",
+        invitePlaceholder: "Introdu codul",
         inviteApply: "Aplică",
         inviteClear: "Șterge",
         inviteApplied: "Cod aplicat (-5% suplimentar)",
-        inviteInvalid: "Cod invalid. Folosește manu5, kuanx-72874 sau kuanx10.",
-        promoText: "❄️ Ofertă de iarnă: <strong>-10% la toate produsele</strong> până pe <strong>20 ianuarie 2027</strong> (+5% cu cod de invitație)!",
+        inviteInvalid: "Cod invalid.",
+        promoText: "❄️ Ofertă de iarnă: <strong>-10% la toate produsele</strong> până pe <strong>20 ianuarie 2027</strong> (+5% cu cod promoțional)!",
         promoEnded: "Oferta de -10% s-a încheiat pe 20 ianuarie 2027.",
         notice: "ℹ️ <strong>Important:</strong> Plata, cheia de licență și linkul de descărcare vor fi oferite pe <strong>WhatsApp (+40 754 574 794)</strong> imediat după confirmarea plății.",
         waNote: "✓ Plata, cheia și linkul de descărcare vor fi oferite pe WhatsApp după plată."
@@ -442,20 +440,23 @@
         all: "All", allPlatforms: "All platforms", inStock: "In stock",
         title: "All Mods", cert: "iOS needs a signing certificate",
         from: "from", mods: "mods", rec: "Recommended", sale: "-10% OFFER", orders: "My orders",
+        resellerTitle: "🚀 Become a KUANXSTORE Reseller",
+        resellerDesc: "Looking for partners. Price: €100. Get huge discounts on all hacks/mods.",
+        resellerBtn: "Contact now",
         emptyOrders: "No orders yet.", buy: "Order on WhatsApp", youPay: "You pay",
         chooseDuration: "Choose how long", options: "options",
         choosePayment: "Choose payment method",
         pscType: "Choose Paysafecard type",
         pscTransfer: "Transfer", pscCode: "Code",
         bankTransfer: "Bank Transfer",
-        inviteTitle: "Invite code (optional)",
-        inviteHint: "Invite codes give 5% off on top of the 10% discount. Codes: manu5, kuanx-72874, kuanx10.",
-        invitePlaceholder: "Ex: manu5",
+        inviteTitle: "Promo code (optional)",
+        inviteHint: "Promo codes give 5% off on top of the 10% discount.",
+        invitePlaceholder: "Enter code",
         inviteApply: "Apply",
         inviteClear: "Clear",
         inviteApplied: "Code applied (-5% extra)",
-        inviteInvalid: "Invalid code. Use manu5, kuanx-72874, or kuanx10.",
-        promoText: "❄️ Winter offer: <strong>-10% off all products</strong> until <strong>January 20, 2027</strong> (+5% with invite code)!",
+        inviteInvalid: "Invalid code.",
+        promoText: "❄️ Winter offer: <strong>-10% off all products</strong> until <strong>January 20, 2027</strong> (+5% with promo code)!",
         promoEnded: "The -10% offer ended on January 20, 2027.",
         notice: "ℹ️ <strong>Important:</strong> Payment, license key, and download link will be provided on <strong>WhatsApp (+40 754 574 794)</strong> after payment confirmation.",
         waNote: "✓ Payment, key, and download link will be provided on WhatsApp after payment."
@@ -470,9 +471,7 @@
       return `${pad(d.getDate())}.${pad(d.getMonth() + 1)}.${d.getFullYear()} ${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`;
     }
 
-    function genOrderId() {
-      return "KXS-" + Math.floor(100000 + Math.random() * 900000);
-    }
+    function genOrderId() { return "KXS-" + Math.floor(100000 + Math.random() * 900000); }
 
     function renderPromoBanner() {
       const t = I18N[state.lang];
@@ -481,6 +480,14 @@
       el.innerHTML = isPromoActive()
         ? `<span>${t.promoText}</span><span class="promo-tag">-10%</span>`
         : `<span>${t.promoEnded}</span>`;
+    }
+
+    function renderResellerCard() {
+      const t = I18N[state.lang];
+      const card = document.querySelector(".reseller-card .reseller-info");
+      card.querySelector("h3").textContent = t.resellerTitle;
+      card.querySelector("p").textContent = t.resellerDesc;
+      document.getElementById("resellerBtn").textContent = t.resellerBtn;
     }
 
     function renderChips() {
@@ -580,13 +587,11 @@
         const finalPrice = getFinalPrice(opt.price, hasInvite);
         const hasAnyDiscount = promo || hasInvite;
         const perDayText = opt.days ? `€${(finalPrice / opt.days).toFixed(2)} / day` : "One-time";
-        const paymentDisplay = payMethod === "Paysafecard"
-          ? `Paysafecard (${pscOption})`
-          : "Transfer bancar";
+        const paymentDisplay = payMethod === "Paysafecard" ? `Paysafecard (${pscOption})` : "Transfer bancar";
 
         const activeBadges = [];
         if (promo) activeBadges.push("-10%");
-        if (hasInvite) activeBadges.push("-5% invite");
+        if (hasInvite) activeBadges.push("-5% promo");
         const discountSummary = activeBadges.join(" + ");
 
         content.innerHTML = `
@@ -673,10 +678,7 @@
         });
 
         const invEl = document.getElementById("inviteInput");
-        invEl.oninput = e => {
-          inviteInput = e.target.value;
-          inviteError = false;
-        };
+        invEl.oninput = e => { inviteInput = e.target.value; inviteError = false; };
         document.getElementById("applyInviteBtn").onclick = () => {
           const norm = normalizeInviteCode(invEl.value);
           inviteInput = invEl.value;
@@ -691,12 +693,7 @@
         };
         const clearBtn = document.getElementById("clearInviteBtn");
         if (clearBtn) {
-          clearBtn.onclick = () => {
-            inviteInput = "";
-            appliedInvite = "";
-            inviteError = false;
-            paint();
-          };
+          clearBtn.onclick = () => { inviteInput = ""; appliedInvite = ""; inviteError = false; paint(); };
         }
 
         document.getElementById("closeDlg").onclick = () => dlg.close();
@@ -704,13 +701,11 @@
           const orderId = genOrderId();
           const dateTime = formatDateTime(new Date());
           const durationPeriod = `${opt.label} - ${opt.plat}`;
-          const finalPayment = payMethod === "Paysafecard"
-            ? `Paysafecard (${pscOption})`
-            : "Transfer bancar";
+          const finalPayment = payMethod === "Paysafecard" ? `Paysafecard (${pscOption})` : "Transfer bancar";
 
           const parts = [];
           if (promo) parts.push("-10% winter promo");
-          if (hasInvite) parts.push(`-5% invite (${appliedInvite})`);
+          if (hasInvite) parts.push(`-5% promo (${appliedInvite})`);
           const priceLine = parts.length
             ? `€${finalPrice.toFixed(2)} (${parts.join(" + ")}, from €${opt.price.toFixed(2)})`
             : `€${finalPrice.toFixed(2)}`;
@@ -724,14 +719,11 @@ Mod: ${p.name}
 Duration / Period: ${durationPeriod}
 Platform: ${opt.plat}
 Price: ${priceLine}
-Payment Method: ${finalPayment}${hasInvite ? `\nInvite Code: ${appliedInvite}` : ""}`;
+Payment Method: ${finalPayment}${hasInvite ? `\nPromo Code: ${appliedInvite}` : ""}`;
 
           state.orders.unshift({
-            name: p.name,
-            label: opt.label,
-            price: finalPrice.toFixed(2),
-            key: orderId,
-            pay: hasInvite ? `${finalPayment} • ${appliedInvite}` : finalPayment
+            name: p.name, label: opt.label, price: finalPrice.toFixed(2),
+            key: orderId, pay: hasInvite ? `${finalPayment} • ${appliedInvite}` : finalPayment
           });
           localStorage.setItem("kuanx_orders", JSON.stringify(state.orders));
           renderOrders();
@@ -748,10 +740,7 @@ Payment Method: ${finalPayment}${hasInvite ? `\nInvite Code: ${appliedInvite}` :
       const t = I18N[state.lang];
       document.getElementById("ordersTitle").textContent = t.orders;
       const box = document.getElementById("ordersList");
-      if (!state.orders.length) {
-        box.textContent = t.emptyOrders;
-        return;
-      }
+      if (!state.orders.length) { box.textContent = t.emptyOrders; return; }
       box.innerHTML = state.orders.map(o =>
         `<div class="order-row"><span>${o.name} (${o.label}) — <code>${o.key}</code><br><small class="muted">${o.pay || ""}</small></span><strong>€${o.price}</strong></div>`
       ).join("");
@@ -764,58 +753,49 @@ Payment Method: ${finalPayment}${hasInvite ? `\nInvite Code: ${appliedInvite}` :
       document.getElementById("searchInput").placeholder = t.search;
       document.getElementById("globalNotice").innerHTML = t.notice;
       renderPromoBanner();
+      renderResellerCard();
       renderChips();
       renderCatalog();
       renderOrders();
     }
 
-    // Snowfall effect
     (function initSnow() {
       const canvas = document.getElementById("snowCanvas");
       const ctx = canvas.getContext("2d");
       let w = 0, h = 0;
       const flakes = Array.from({ length: 65 }, () => ({
-        x: Math.random(),
-        y: Math.random(),
-        r: 1 + Math.random() * 2.4,
-        v: 0.4 + Math.random() * 1.1,
-        drift: (Math.random() - 0.5) * 0.4,
+        x: Math.random(), y: Math.random(), r: 1 + Math.random() * 2.4,
+        v: 0.4 + Math.random() * 1.1, drift: (Math.random() - 0.5) * 0.4,
         alpha: 0.35 + Math.random() * 0.55
       }));
-
       function resize() {
         const dpr = Math.min(window.devicePixelRatio || 1, 2);
-        w = window.innerWidth;
-        h = window.innerHeight;
-        canvas.width = w * dpr;
-        canvas.height = h * dpr;
+        w = window.innerWidth; h = window.innerHeight;
+        canvas.width = w * dpr; canvas.height = h * dpr;
         ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       }
-
       function tick() {
         ctx.clearRect(0, 0, w, h);
         for (const f of flakes) {
-          f.y += f.v / h * 180;
-          f.x += f.drift / w * 120;
+          f.y += f.v / h * 180; f.x += f.drift / w * 120;
           if (f.y > 1.02) { f.y = -0.02; f.x = Math.random(); }
           if (f.x > 1.02) f.x = -0.02;
           if (f.x < -0.02) f.x = 1.02;
-          ctx.beginPath();
-          ctx.arc(f.x * w, f.y * h, f.r, 0, Math.PI * 2);
-          ctx.fillStyle = `rgba(255, 255, 255, ${f.alpha})`;
-          ctx.fill();
+          ctx.beginPath(); ctx.arc(f.x * w, f.y * h, f.r, 0, Math.PI * 2);
+          ctx.fillStyle = `rgba(255, 255, 255, ${f.alpha})`; ctx.fill();
         }
         requestAnimationFrame(tick);
       }
-
-      resize();
-      window.addEventListener("resize", resize);
-      requestAnimationFrame(tick);
+      resize(); window.addEventListener("resize", resize); requestAnimationFrame(tick);
     })();
 
     document.getElementById("langSelect").onchange = e => { state.lang = e.target.value; renderAll(); };
     document.getElementById("searchInput").oninput = e => { state.search = e.target.value; renderCatalog(); };
     document.getElementById("browseBtn").onclick = () => document.getElementById("catalog").scrollIntoView({ behavior: "smooth" });
+    document.getElementById("resellerBtn").onclick = () => {
+      const msg = encodeURIComponent("Salut! Sunt interesat de oportunitatea de reseller (100€).");
+      window.open(`https://wa.me/${WHATSAPP_NUMBER}?text=${msg}`, "_blank");
+    };
 
     renderAll();
   </script>
