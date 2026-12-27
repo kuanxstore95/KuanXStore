@@ -15,6 +15,7 @@
       --accent: #5b4bff;
       --accent-2: #7c6cff;
       --ok: #22c55e;
+      --warn: #fbbf24;
       --radius: 16px;
     }
     * { box-sizing: border-box; }
@@ -46,7 +47,8 @@
     }
     .btn-primary {
       background: linear-gradient(135deg, var(--accent), var(--accent-2));
-      border: 0; border-radius: 999px; padding: 9px 16px; font-weight: 600;
+      border: 0; border-radius: 999px; padding: 10px 18px; font-weight: 600;
+      white-space: nowrap;
     }
     .meta-bar {
       display: flex; justify-content: space-between; align-items: center;
@@ -71,7 +73,7 @@
     .chip.active { background: #fff; color: #0b0b10; font-weight: 700; border-color: #fff; }
     h1 { font-size: 1.65rem; margin: 20px 0 4px; }
     .sub { color: var(--muted); margin: 0 0 18px; font-size: 0.95rem; }
-    .cat-head { display: flex; justify-content: space-between; align-items: baseline; margin: 22px 0 10px; }
+    .cat-head { display: flex; justify-content: space-between; align-items: baseline; margin: 18px 0 10px; }
     .cat-head h2 { margin: 0; font-size: 1.2rem; }
     .cat-head span { color: var(--muted); font-size: 0.9rem; }
     .list { display: grid; gap: 10px; }
@@ -101,19 +103,28 @@
     .muted { color: var(--muted); font-size: 0.88rem; margin-top: 4px; }
     .price { font-weight: 700; margin-top: 6px; font-size: 0.96rem; }
     .chev { color: var(--muted); font-size: 1.2rem; }
+    .info-banner {
+      background: rgba(34, 197, 94, 0.08);
+      border: 1px solid rgba(34, 197, 94, 0.32);
+      border-radius: 14px;
+      padding: 12px 14px;
+      font-size: 0.9rem;
+      color: #d9fbe5;
+      margin: 14px 0 0;
+    }
     dialog {
       width: min(560px, calc(100% - 24px));
       background: var(--surface); color: var(--text);
       border: 1px solid var(--border); border-radius: 20px; padding: 0;
     }
-    dialog::backdrop { background: rgba(0, 0, 0, 0.72); }
-    .dlg-body { padding: 18px; }
+    dialog::backdrop { background: rgba(0, 0, 0, 0.76); }
+    .dlg-body { padding: 18px; max-height: 90vh; overflow-y: auto; }
     .dlg-top { display: flex; justify-content: space-between; align-items: start; gap: 12px; }
     .close-btn {
       background: var(--surface-2); border: 1px solid var(--border);
       border-radius: 10px; padding: 6px 10px;
     }
-    .opts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin: 14px 0; }
+    .opts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin: 10px 0 14px; }
     .opt {
       text-align: left; background: var(--surface-2);
       border: 1.5px solid var(--border); border-radius: 14px; padding: 12px;
@@ -121,13 +132,27 @@
     .opt.active { border-color: var(--accent-2); box-shadow: 0 0 0 1px var(--accent-2); }
     .opt strong { display: block; font-size: 1.05rem; margin-top: 4px; }
     .opt small { color: var(--muted); }
+    .pay-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin: 8px 0 10px; }
+    .pay-btn {
+      text-align: center; background: var(--surface-2);
+      border: 1.5px solid var(--border); border-radius: 12px; padding: 11px;
+      font-weight: 600; font-size: 0.92rem;
+    }
+    .pay-btn.active { border-color: var(--accent-2); background: rgba(124, 108, 255, 0.16); color: #fff; }
     .checkout {
       background: var(--surface-2); border: 1px solid var(--border);
       border-radius: 14px; padding: 14px;
       display: flex; justify-content: space-between; align-items: center; gap: 12px;
+      margin-top: 12px;
+    }
+    .note-wa {
+      margin-top: 10px;
+      font-size: 0.85rem;
+      color: var(--ok);
+      font-weight: 500;
     }
     .orders { margin-top: 28px; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 16px; }
-    .order-row { padding: 8px 0; border-bottom: 1px solid var(--border); font-size: 0.9rem; display: flex; justify-content: space-between; }
+    .order-row { padding: 8px 0; border-bottom: 1px solid var(--border); font-size: 0.9rem; display: flex; justify-content: space-between; gap: 8px; }
     .order-row:last-child { border-bottom: 0; }
   </style>
 </head>
@@ -137,8 +162,8 @@
       <div class="brand">KUANXSTORE<span>.</span></div>
       <div class="hdr-actions">
         <select id="langSelect" class="lang-select" aria-label="Language">
-          <option value="en">EN</option>
           <option value="ro">RO</option>
+          <option value="en">EN</option>
         </select>
         <button class="btn-primary" id="browseBtn">Browse mods</button>
       </div>
@@ -148,13 +173,17 @@
   <main class="wrap">
     <div class="meta-bar">
       <div class="handle"><span class="avatar">K</span> @kuanxsell</div>
-      <div class="live" id="liveLabel">● Instant delivery</div>
+      <div class="live" id="liveLabel">● Livrare pe WhatsApp</div>
     </div>
 
-    <input id="searchInput" class="search" type="search" placeholder="Search mods" />
+    <input id="searchInput" class="search" type="search" placeholder="Caută moduri" />
 
     <div class="chips" id="gameChips"></div>
     <div class="chips" id="platformChips"></div>
+
+    <div class="info-banner" id="globalNotice">
+      ℹ️ <strong>Important:</strong> Plata, cheia de licență și linkul de descărcare vor fi oferite pe <strong>WhatsApp (+40 754 574 794)</strong> imediat după confirmarea plății.
+    </div>
 
     <h1 id="pageTitle">All Mods</h1>
     <p class="sub" id="pageSub"></p>
@@ -172,7 +201,7 @@
   </dialog>
 
   <script>
-    const WHATSAPP_NUMBER = "40XXXXXXXXX"; // Pune numărul tău cu prefix, fără + sau spații
+    const WHATSAPP_NUMBER = "40754574794";
 
     const PRODUCTS = [
       // Free Fire (4)
@@ -277,7 +306,7 @@
     ];
 
     const state = {
-      lang: "en",
+      lang: "ro",
       game: "All",
       platform: "All",
       search: "",
@@ -285,26 +314,47 @@
     };
 
     const I18N = {
-      en: {
-        browse: "Browse mods", live: "● Instant delivery", search: "Search mods",
-        all: "All", allPlatforms: "All platforms", inStock: "In stock",
-        title: "All Mods", cert: "iOS needs a signing certificate",
-        from: "from", mods: "mods", rec: "Recommended", orders: "My orders",
-        emptyOrders: "No orders yet.", buy: "Buy now", youPay: "You pay",
-        chooseDuration: "Choose how long", options: "options"
-      },
       ro: {
-        browse: "Vezi moduri", live: "● Livrare instantă", search: "Caută moduri",
+        browse: "Vezi moduri", live: "● Livrare pe WhatsApp", search: "Caută moduri",
         all: "Toate", allPlatforms: "Toate platformele", inStock: "În stoc",
         title: "Toate modurile", cert: "iOS necesită certificat de semnare",
         from: "de la", mods: "moduri", rec: "Recomandat", orders: "Comenzile mele",
-        emptyOrders: "Nu ai comenzi încă.", buy: "Cumpără", youPay: "De plată",
-        chooseDuration: "Alege durata", options: "opțiuni"
+        emptyOrders: "Nu ai comenzi încă.", buy: "Comandă pe WhatsApp", youPay: "De plată",
+        chooseDuration: "Alege durata", options: "opțiuni",
+        choosePayment: "Alege metoda de plată",
+        pscType: "Alege tipul de Paysafecard",
+        pscTransfer: "Transfer", pscCode: "Cod",
+        bankTransfer: "Transfer bancar",
+        notice: "ℹ️ <strong>Important:</strong> Plata, cheia de licență și linkul de descărcare vor fi oferite pe <strong>WhatsApp (+40 754 574 794)</strong> după confirmarea plății.",
+        waNote: "✓ Plata, cheia și linkul de descărcare vor fi oferite pe WhatsApp după plată."
+      },
+      en: {
+        browse: "Browse mods", live: "● WhatsApp delivery", search: "Search mods",
+        all: "All", allPlatforms: "All platforms", inStock: "In stock",
+        title: "All Mods", cert: "iOS needs a signing certificate",
+        from: "from", mods: "mods", rec: "Recommended", orders: "My orders",
+        emptyOrders: "No orders yet.", buy: "Order on WhatsApp", youPay: "You pay",
+        chooseDuration: "Choose how long", options: "options",
+        choosePayment: "Choose payment method",
+        pscType: "Choose Paysafecard type",
+        pscTransfer: "Transfer", pscCode: "Code",
+        bankTransfer: "Bank Transfer",
+        notice: "ℹ️ <strong>Important:</strong> Payment, license key, and download link will be provided on <strong>WhatsApp (+40 754 574 794)</strong> after payment confirmation.",
+        waNote: "✓ Payment, key, and download link will be provided on WhatsApp after payment."
       }
     };
 
     const games = ["All", "Free Fire", "8 Ball Pool"];
     const platforms = ["All", "Android", "iOS", "Stock"];
+
+    function formatDateTime(d) {
+      const pad = n => String(n).padStart(2, "0");
+      return `${pad(d.getDate())}.${pad(d.getMonth() + 1)}.${d.getFullYear()} ${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`;
+    }
+
+    function genOrderId() {
+      return "KXS-" + Math.floor(100000 + Math.random() * 900000);
+    }
 
     function renderChips() {
       const t = I18N[state.lang];
@@ -380,12 +430,19 @@
       if (!p) return;
       const t = I18N[state.lang];
       let selected = 0;
+      let payMethod = "Paysafecard";
+      let pscOption = "Transfer";
+
       const dlg = document.getElementById("productDialog");
       const content = document.getElementById("dialogContent");
 
       function paint() {
         const opt = p.options[selected];
         const perDayText = opt.days ? `€${(opt.price / opt.days).toFixed(2)} / day` : "One-time";
+        const paymentDisplay = payMethod === "Paysafecard"
+          ? `Paysafecard (${pscOption})`
+          : "Transfer bancar";
+
         content.innerHTML = `
           <div class="dlg-top">
             <div>
@@ -398,6 +455,7 @@
           </div>
           ${p.certNote ? `<div class="checkout" style="margin-top:12px;display:block"><strong>iOS: certificate required</strong><div class="muted" style="margin:4px 0 0">${t.cert}.</div></div>` : ""}
           ${p.desc ? `<p class="muted" style="margin:12px 0 0">${p.desc}</p>` : ""}
+
           <div class="cat-head"><strong>${t.chooseDuration}</strong><span>${p.options.length} ${t.options}</span></div>
           <div class="opts">
             ${p.options.map((o, i) => `
@@ -408,28 +466,73 @@
               </button>
             `).join("")}
           </div>
+
+          <div class="cat-head" style="margin-top:8px"><strong>${t.choosePayment}</strong></div>
+          <div class="pay-grid">
+            <button class="pay-btn ${payMethod === "Paysafecard" ? "active" : ""}" data-pay="Paysafecard">1. Paysafecard</button>
+            <button class="pay-btn ${payMethod === "Bank" ? "active" : ""}" data-pay="Bank">2. ${t.bankTransfer}</button>
+          </div>
+
+          ${payMethod === "Paysafecard" ? `
+            <div class="muted" style="margin:6px 0 4px">${t.pscType}:</div>
+            <div class="pay-grid" style="margin-top:4px">
+              <button class="pay-btn ${pscOption === "Transfer" ? "active" : ""}" data-psc="Transfer">${t.pscTransfer}</button>
+              <button class="pay-btn ${pscOption === "Cod" ? "active" : ""}" data-psc="Cod">${t.pscCode}</button>
+            </div>
+          ` : ""}
+
           <div class="checkout">
             <div>
               <div class="muted" style="margin:0">${t.youPay}</div>
               <strong style="font-size:1.35rem">€${opt.price.toFixed(2)}</strong>
               <div class="muted" style="margin:0">${opt.label} • ${opt.plat} (${perDayText})</div>
+              <div class="muted" style="margin:2px 0 0">${paymentDisplay}</div>
             </div>
             <button class="btn-primary" id="buyBtn">${t.buy}</button>
           </div>
+          <div class="note-wa">${t.waNote}</div>
         `;
+
         content.querySelectorAll(".opt").forEach(el => {
           el.onclick = () => { selected = Number(el.dataset.i); paint(); };
         });
+        content.querySelectorAll("[data-pay]").forEach(el => {
+          el.onclick = () => { payMethod = el.dataset.pay; paint(); };
+        });
+        content.querySelectorAll("[data-psc]").forEach(el => {
+          el.onclick = () => { pscOption = el.dataset.psc; paint(); };
+        });
         document.getElementById("closeDlg").onclick = () => dlg.close();
         document.getElementById("buyBtn").onclick = () => {
-          const key = "KX-" + Math.random().toString(36).slice(2, 8).toUpperCase();
-          state.orders.unshift({ name: p.name, label: opt.label, price: opt.price.toFixed(2), key });
+          const orderId = genOrderId();
+          const dateTime = formatDateTime(new Date());
+          const durationPeriod = `${opt.label} - ${opt.plat}`;
+          const finalPayment = payMethod === "Paysafecard"
+            ? `Paysafecard (${pscOption})`
+            : "Transfer bancar";
+
+          const message =
+`KUANXSTORE (@kuanxsell) - New Order
+Order ID: ${orderId}
+Date & Time: ${dateTime}
+Game: ${p.game}
+Mod: ${p.name}
+Duration / Period: ${durationPeriod}
+Platform: ${opt.plat}
+Price: €${opt.price.toFixed(2)}
+Payment Method: ${finalPayment}`;
+
+          state.orders.unshift({
+            name: p.name,
+            label: opt.label,
+            price: opt.price.toFixed(2),
+            key: orderId,
+            pay: finalPayment
+          });
           localStorage.setItem("kuanx_orders", JSON.stringify(state.orders));
           renderOrders();
-          const msg = encodeURIComponent(
-            `Salut! Vreau să cumpăr ${p.name} (${opt.label}) - €${opt.price.toFixed(2)} | Cod comandă: ${key}`
-          );
-          window.open(`https://wa.me/${WHATSAPP_NUMBER}?text=${msg}`, "_blank");
+
+          window.open(`https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(message)}`, "_blank");
           dlg.close();
         };
       }
@@ -446,7 +549,7 @@
         return;
       }
       box.innerHTML = state.orders.map(o =>
-        `<div class="order-row"><span>${o.name} (${o.label}) — <code>${o.key}</code></span><strong>€${o.price}</strong></div>`
+        `<div class="order-row"><span>${o.name} (${o.label}) — <code>${o.key}</code><br><small class="muted">${o.pay || ""}</small></span><strong>€${o.price}</strong></div>`
       ).join("");
     }
 
@@ -455,6 +558,7 @@
       document.getElementById("browseBtn").textContent = t.browse;
       document.getElementById("liveLabel").textContent = t.live;
       document.getElementById("searchInput").placeholder = t.search;
+      document.getElementById("globalNotice").innerHTML = t.notice;
       renderChips();
       renderCatalog();
       renderOrders();
