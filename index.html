@@ -49,14 +49,20 @@
     .brand { font-weight: 800; letter-spacing: 0.04em; font-size: 1.15rem; }
     .brand span { color: var(--accent-2); }
     .hdr-actions { display: flex; gap: 8px; align-items: center; }
-    select, button { font: inherit; color: inherit; cursor: pointer; }
+    select, button, input { font: inherit; color: inherit; }
+    button { cursor: pointer; }
     .lang-select {
       background: var(--surface); border: 1px solid var(--border);
-      border-radius: 10px; padding: 8px 10px;
+      border-radius: 10px; padding: 8px 10px; cursor: pointer;
     }
     .btn-primary {
       background: linear-gradient(135deg, var(--accent), var(--accent-2));
       border: 0; border-radius: 999px; padding: 10px 18px; font-weight: 600;
+      white-space: nowrap;
+    }
+    .btn-secondary {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 12px; padding: 10px 14px; font-weight: 600;
       white-space: nowrap;
     }
     .meta-bar {
@@ -175,6 +181,32 @@
       font-weight: 600; font-size: 0.92rem;
     }
     .pay-btn.active { border-color: var(--accent-2); background: rgba(124, 108, 255, 0.16); color: #fff; }
+    .invite-box {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px;
+      margin-top: 10px;
+    }
+    .invite-row {
+      display: flex;
+      gap: 8px;
+      margin-top: 8px;
+    }
+    .invite-input {
+      flex: 1;
+      min-width: 0;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 12px;
+      font-size: 0.94rem;
+      outline: none;
+    }
+    .invite-input:focus { border-color: var(--accent-2); }
+    .invite-status { font-size: 0.84rem; margin-top: 6px; }
+    .invite-ok { color: var(--ok); font-weight: 600; }
+    .invite-err { color: #fca5a5; }
     .checkout {
       background: var(--surface-2); border: 1px solid var(--border);
       border-radius: 14px; padding: 14px;
@@ -243,18 +275,27 @@
   <script>
     const WHATSAPP_NUMBER = "40754574794";
     const PROMO_END = new Date(2027, 0, 20, 23, 59, 59); // 20 ianuarie 2027
-    const DISCOUNT_RATE = 0.10;
+    const PROMO_DISCOUNT = 0.10;
+    const INVITE_DISCOUNT = 0.05;
+    const VALID_INVITE_CODES = new Set(["manu5", "kuanx-72874", "kuanx10"]);
+    const PRICE_SURCHARGE = 2.0; // +2€ peste prețurile din ultima variantă
 
     function isPromoActive() {
       return new Date() <= PROMO_END;
     }
 
-    function getFinalPrice(basePrice) {
-      if (!isPromoActive()) return Number(basePrice.toFixed(2));
-      return Number((basePrice * (1 - DISCOUNT_RATE)).toFixed(2));
+    function normalizeInviteCode(val) {
+      return (val || "").trim().toLowerCase();
     }
 
-    const PRODUCTS = [
+    function getFinalPrice(basePrice, hasInvite) {
+      let price = basePrice;
+      if (isPromoActive()) price *= (1 - PROMO_DISCOUNT);
+      if (hasInvite) price *= (1 - INVITE_DISCOUNT);
+      return Number(price.toFixed(2));
+    }
+
+    const RAW_PRODUCTS = [
       // Free Fire (4)
       {
         id: "drip-client", code: "DRIP", game: "Free Fire", name: "Drip Client (Non-root)",
@@ -356,6 +397,14 @@
       }
     ];
 
+    const PRODUCTS = RAW_PRODUCTS.map(p => ({
+      ...p,
+      options: p.options.map(o => ({
+        ...o,
+        price: Number((o.price + PRICE_SURCHARGE).toFixed(2))
+      }))
+    }));
+
     const state = {
       lang: "ro",
       game: "All",
@@ -376,9 +425,16 @@
         pscType: "Alege tipul de Paysafecard",
         pscTransfer: "Transfer", pscCode: "Cod",
         bankTransfer: "Transfer bancar",
-        promoText: "❄️ Ofertă de iarnă: <strong>-10% la toate produsele</strong> până pe <strong>20 ianuarie 2027</strong>!",
+        inviteTitle: "Cod de invitație (opțional)",
+        inviteHint: "Codurile de invitație au 5% reducere pe lângă cei 10% reducere. Coduri: manu5, kuanx-72874, kuanx10.",
+        invitePlaceholder: "Ex: manu5",
+        inviteApply: "Aplică",
+        inviteClear: "Șterge",
+        inviteApplied: "Cod aplicat (-5% suplimentar)",
+        inviteInvalid: "Cod invalid. Folosește manu5, kuanx-72874 sau kuanx10.",
+        promoText: "❄️ Ofertă de iarnă: <strong>-10% la toate produsele</strong> până pe <strong>20 ianuarie 2027</strong> (+5% cu cod de invitație)!",
         promoEnded: "Oferta de -10% s-a încheiat pe 20 ianuarie 2027.",
-        notice: "ℹ️ <strong>Important:</strong> Plata, cheia de licență și linkul de descărcare vor fi oferite pe <strong>WhatsApp (+40 754 574 794)</strong> după confirmarea plății.",
+        notice: "ℹ️ <strong>Important:</strong> Plata, cheia de licență și linkul de descărcare vor fi oferite pe <strong>WhatsApp (+40 754 574 794)</strong> imediat după confirmarea plății.",
         waNote: "✓ Plata, cheia și linkul de descărcare vor fi oferite pe WhatsApp după plată."
       },
       en: {
@@ -392,7 +448,14 @@
         pscType: "Choose Paysafecard type",
         pscTransfer: "Transfer", pscCode: "Code",
         bankTransfer: "Bank Transfer",
-        promoText: "❄️ Winter offer: <strong>-10% off all products</strong> until <strong>January 20, 2027</strong>!",
+        inviteTitle: "Invite code (optional)",
+        inviteHint: "Invite codes give 5% off on top of the 10% discount. Codes: manu5, kuanx-72874, kuanx10.",
+        invitePlaceholder: "Ex: manu5",
+        inviteApply: "Apply",
+        inviteClear: "Clear",
+        inviteApplied: "Code applied (-5% extra)",
+        inviteInvalid: "Invalid code. Use manu5, kuanx-72874, or kuanx10.",
+        promoText: "❄️ Winter offer: <strong>-10% off all products</strong> until <strong>January 20, 2027</strong> (+5% with invite code)!",
         promoEnded: "The -10% offer ended on January 20, 2027.",
         notice: "ℹ️ <strong>Important:</strong> Payment, license key, and download link will be provided on <strong>WhatsApp (+40 754 574 794)</strong> after payment confirmation.",
         waNote: "✓ Payment, key, and download link will be provided on WhatsApp after payment."
@@ -414,13 +477,10 @@
     function renderPromoBanner() {
       const t = I18N[state.lang];
       const el = document.getElementById("promoBanner");
-      if (isPromoActive()) {
-        el.style.display = "flex";
-        el.innerHTML = `<span>${t.promoText}</span><span class="promo-tag">-10%</span>`;
-      } else {
-        el.style.display = "flex";
-        el.innerHTML = `<span>${t.promoEnded}</span>`;
-      }
+      el.style.display = "flex";
+      el.innerHTML = isPromoActive()
+        ? `<span>${t.promoText}</span><span class="promo-tag">-10%</span>`
+        : `<span>${t.promoEnded}</span>`;
     }
 
     function renderChips() {
@@ -455,7 +515,7 @@
       const list = filteredProducts();
       const promo = isPromoActive();
       const minBase = Math.min(...PRODUCTS.flatMap(p => p.options.map(o => o.price)));
-      const minFinal = getFinalPrice(minBase).toFixed(2);
+      const minFinal = getFinalPrice(minBase, false).toFixed(2);
       document.getElementById("pageTitle").textContent = t.title;
       document.getElementById("pageSub").textContent = `${list.length} ${t.mods}, ${t.from} €${minFinal}`;
 
@@ -469,7 +529,7 @@
           <div class="list">
             ${items.map(p => {
               const startBase = Math.min(...p.options.map(o => o.price));
-              const startFinal = getFinalPrice(startBase).toFixed(2);
+              const startFinal = getFinalPrice(startBase, false).toFixed(2);
               return `
                 <button class="card" data-id="${p.id}">
                   <div class="badge-box">${p.code}<small>KUANX</small></div>
@@ -507,17 +567,27 @@
       let selected = 0;
       let payMethod = "Paysafecard";
       let pscOption = "Transfer";
+      let inviteInput = "";
+      let appliedInvite = "";
+      let inviteError = false;
 
       const dlg = document.getElementById("productDialog");
       const content = document.getElementById("dialogContent");
 
       function paint() {
+        const hasInvite = Boolean(appliedInvite);
         const opt = p.options[selected];
-        const finalPrice = getFinalPrice(opt.price);
+        const finalPrice = getFinalPrice(opt.price, hasInvite);
+        const hasAnyDiscount = promo || hasInvite;
         const perDayText = opt.days ? `€${(finalPrice / opt.days).toFixed(2)} / day` : "One-time";
         const paymentDisplay = payMethod === "Paysafecard"
           ? `Paysafecard (${pscOption})`
           : "Transfer bancar";
+
+        const activeBadges = [];
+        if (promo) activeBadges.push("-10%");
+        if (hasInvite) activeBadges.push("-5% invite");
+        const discountSummary = activeBadges.join(" + ");
 
         content.innerHTML = `
           <div class="dlg-top">
@@ -525,6 +595,7 @@
               <span class="pill">● In stock</span>
               ${p.rec ? `<span class="pill">${t.rec}</span>` : ""}
               ${promo ? `<span class="pill pill-sale">${t.sale}</span>` : ""}
+              ${hasInvite ? `<span class="pill pill-sale">${appliedInvite} (-5%)</span>` : ""}
               <h2 style="margin:10px 0 4px">${p.name}</h2>
               <div class="muted" style="margin:0">Runs on ${p.platforms.join(" & ")}</div>
             </div>
@@ -536,12 +607,12 @@
           <div class="cat-head"><strong>${t.chooseDuration}</strong><span>${p.options.length} ${t.options}</span></div>
           <div class="opts">
             ${p.options.map((o, i) => {
-              const oFinal = getFinalPrice(o.price);
+              const oFinal = getFinalPrice(o.price, hasInvite);
               return `
                 <button class="opt ${i === selected ? "active" : ""}" data-i="${i}">
                   <div>${o.label}</div>
                   <strong>
-                    ${promo ? `<span class="old-price" style="font-size:0.85rem">€${o.price.toFixed(2)}</span>` : ""}
+                    ${hasAnyDiscount ? `<span class="old-price" style="font-size:0.85rem">€${o.price.toFixed(2)}</span>` : ""}
                     €${oFinal.toFixed(2)}
                   </strong>
                   <small>${o.days ? `€${(oFinal / o.days).toFixed(2)} / day` : "One-time"}</small>
@@ -550,7 +621,19 @@
             }).join("")}
           </div>
 
-          <div class="cat-head" style="margin-top:8px"><strong>${t.choosePayment}</strong></div>
+          <div class="invite-box">
+            <strong>${t.inviteTitle}</strong>
+            <div class="muted" style="margin:4px 0 0">${t.inviteHint}</div>
+            <div class="invite-row">
+              <input id="inviteInput" class="invite-input" type="text" value="${inviteInput}" placeholder="${t.invitePlaceholder}" autocomplete="off" />
+              <button class="btn-secondary" id="applyInviteBtn" type="button">${t.inviteApply}</button>
+              ${hasInvite ? `<button class="btn-secondary" id="clearInviteBtn" type="button">${t.inviteClear}</button>` : ""}
+            </div>
+            ${hasInvite ? `<div class="invite-status invite-ok">✓ ${t.inviteApplied}: <code>${appliedInvite}</code></div>` : ""}
+            ${inviteError ? `<div class="invite-status invite-err">${t.inviteInvalid}</div>` : ""}
+          </div>
+
+          <div class="cat-head" style="margin-top:12px"><strong>${t.choosePayment}</strong></div>
           <div class="pay-grid">
             <button class="pay-btn ${payMethod === "Paysafecard" ? "active" : ""}" data-pay="Paysafecard">1. Paysafecard</button>
             <button class="pay-btn ${payMethod === "Bank" ? "active" : ""}" data-pay="Bank">2. ${t.bankTransfer}</button>
@@ -568,11 +651,11 @@
             <div>
               <div class="muted" style="margin:0">${t.youPay}</div>
               <strong style="font-size:1.35rem">
-                ${promo ? `<span class="old-price" style="font-size:1rem">€${opt.price.toFixed(2)}</span>` : ""}
+                ${hasAnyDiscount ? `<span class="old-price" style="font-size:1rem">€${opt.price.toFixed(2)}</span>` : ""}
                 €${finalPrice.toFixed(2)}
               </strong>
               <div class="muted" style="margin:0">${opt.label} • ${opt.plat} (${perDayText})</div>
-              <div class="muted" style="margin:2px 0 0">${paymentDisplay}</div>
+              <div class="muted" style="margin:2px 0 0">${paymentDisplay}${discountSummary ? ` • ${discountSummary}` : ""}</div>
             </div>
             <button class="btn-primary" id="buyBtn">${t.buy}</button>
           </div>
@@ -588,6 +671,34 @@
         content.querySelectorAll("[data-psc]").forEach(el => {
           el.onclick = () => { pscOption = el.dataset.psc; paint(); };
         });
+
+        const invEl = document.getElementById("inviteInput");
+        invEl.oninput = e => {
+          inviteInput = e.target.value;
+          inviteError = false;
+        };
+        document.getElementById("applyInviteBtn").onclick = () => {
+          const norm = normalizeInviteCode(invEl.value);
+          inviteInput = invEl.value;
+          if (VALID_INVITE_CODES.has(norm)) {
+            appliedInvite = norm;
+            inviteError = false;
+          } else {
+            appliedInvite = "";
+            inviteError = true;
+          }
+          paint();
+        };
+        const clearBtn = document.getElementById("clearInviteBtn");
+        if (clearBtn) {
+          clearBtn.onclick = () => {
+            inviteInput = "";
+            appliedInvite = "";
+            inviteError = false;
+            paint();
+          };
+        }
+
         document.getElementById("closeDlg").onclick = () => dlg.close();
         document.getElementById("buyBtn").onclick = () => {
           const orderId = genOrderId();
@@ -596,8 +707,12 @@
           const finalPayment = payMethod === "Paysafecard"
             ? `Paysafecard (${pscOption})`
             : "Transfer bancar";
-          const priceLine = promo
-            ? `€${finalPrice.toFixed(2)} (-10% from €${opt.price.toFixed(2)}, until 20.01.2027)`
+
+          const parts = [];
+          if (promo) parts.push("-10% winter promo");
+          if (hasInvite) parts.push(`-5% invite (${appliedInvite})`);
+          const priceLine = parts.length
+            ? `€${finalPrice.toFixed(2)} (${parts.join(" + ")}, from €${opt.price.toFixed(2)})`
             : `€${finalPrice.toFixed(2)}`;
 
           const message =
@@ -609,14 +724,14 @@ Mod: ${p.name}
 Duration / Period: ${durationPeriod}
 Platform: ${opt.plat}
 Price: ${priceLine}
-Payment Method: ${finalPayment}`;
+Payment Method: ${finalPayment}${hasInvite ? `\nInvite Code: ${appliedInvite}` : ""}`;
 
           state.orders.unshift({
             name: p.name,
             label: opt.label,
             price: finalPrice.toFixed(2),
             key: orderId,
-            pay: finalPayment
+            pay: hasInvite ? `${finalPayment} • ${appliedInvite}` : finalPayment
           });
           localStorage.setItem("kuanx_orders", JSON.stringify(state.orders));
           renderOrders();
