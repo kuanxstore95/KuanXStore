@@ -16,6 +16,7 @@
       --accent-2: #7c6cff;
       --ok: #22c55e;
       --promo: #f59e0b;
+      --reseller: #8b5cf6;
       --radius: 16px;
     }
     * { box-sizing: border-box; }
@@ -107,6 +108,28 @@
       font-size: 0.78rem;
       padding: 3px 9px;
       border-radius: 999px;
+    }
+    .reseller-card {
+      background: linear-gradient(135deg, rgba(139, 92, 246, 0.22), rgba(91, 75, 255, 0.14));
+      border: 1px solid var(--reseller);
+      border-radius: var(--radius);
+      padding: 16px;
+      margin-top: 12px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .reseller-info h3 {
+      margin: 0 0 4px;
+      font-size: 1.1rem;
+      color: #ede9fe;
+    }
+    .reseller-info p {
+      margin: 0;
+      font-size: 0.88rem;
+      color: #cbd5e1;
     }
     h1 { font-size: 1.65rem; margin: 20px 0 4px; }
     .sub { color: var(--muted); margin: 0 0 18px; font-size: 0.95rem; }
@@ -253,6 +276,14 @@
 
     <div class="promo-banner" id="promoBanner"></div>
 
+    <div class="reseller-card">
+      <div class="reseller-info">
+        <h3>🚀 Devino Reseller KUANXSTORE</h3>
+        <p>Căutăm parteneri. Preț: <strong>100€</strong>. Beneficiezi de reduceri foarte mari la toate hack-urile/modurile.</p>
+      </div>
+      <button class="btn-primary" id="resellerBtn">Contactează acum</button>
+    </div>
+
     <div class="info-banner" id="globalNotice">
       ℹ️ <strong>Important:</strong> Plata, cheia de licență și linkul de descărcare vor fi oferite pe <strong>WhatsApp (+40 754 574 794)</strong> imediat după confirmarea plății.
     </div>
@@ -317,6 +348,8 @@
           { label: "1 Day (Android)", price: 6.49, days: 1, plat: "Android" },
           { label: "1 Day (iOS)", price: 6.49, days: 1, plat: "iOS" },
           { label: "7 Days (Android)", price: 13.49, days: 7, plat: "Android" },
+          { label: "7 Days (iOS)", price: 13.49, days: 7, plat: "iOS" },
+          { label: "31.49, days: 7, plat: "Android" },
           { label: "7 Days (iOS)", price: 13.49, days: 7, plat: "iOS" },
           { label: "30 Days (Android)", price: 24.49, days: 30, plat: "Android" },
           { label: "30 Days (iOS)", price: 24.49, days: 30, plat: "iOS" }
@@ -419,6 +452,9 @@
         all: "Toate", allPlatforms: "Toate platformele", inStock: "În stoc",
         title: "Toate modurile", cert: "iOS necesită certificat de semnare",
         from: "de la", mods: "moduri", rec: "Recomandat", sale: "-10% OFERTĂ", orders: "Comenzile mele",
+        resellerTitle: "🚀 Devino Reseller KUANXSTORE",
+        resellerDesc: "Căutăm parteneri. Preț: 100€. Beneficiezi de reduceri foarte mari la toate hack-urile/modurile.",
+        resellerBtn: "Contactează acum",
         emptyOrders: "Nu ai comenzi încă.", buy: "Comandă pe WhatsApp", youPay: "De plată",
         chooseDuration: "Alege durata", options: "opțiuni",
         choosePayment: "Alege metoda de plată",
@@ -442,6 +478,9 @@
         all: "All", allPlatforms: "All platforms", inStock: "In stock",
         title: "All Mods", cert: "iOS needs a signing certificate",
         from: "from", mods: "mods", rec: "Recommended", sale: "-10% OFFER", orders: "My orders",
+        resellerTitle: "🚀 Become a KUANXSTORE Reseller",
+        resellerDesc: "Looking for partners. Price: €100. Get huge discounts on all hacks/mods.",
+        resellerBtn: "Contact now",
         emptyOrders: "No orders yet.", buy: "Order on WhatsApp", youPay: "You pay",
         chooseDuration: "Choose how long", options: "options",
         choosePayment: "Choose payment method",
@@ -481,6 +520,15 @@
       el.innerHTML = isPromoActive()
         ? `<span>${t.promoText}</span><span class="promo-tag">-10%</span>`
         : `<span>${t.promoEnded}</span>`;
+    }
+
+    function renderResellerCard() {
+      const t = I18N[state.lang];
+      const card = document.querySelector(".reseller-card .reseller-info");
+      const btn = document.getElementById("resellerBtn");
+      card.querySelector("h3").textContent = t.resellerTitle;
+      card.querySelector("p").textContent = t.resellerDesc;
+      btn.textContent = t.resellerBtn;
     }
 
     function renderChips() {
@@ -764,6 +812,7 @@ Payment Method: ${finalPayment}${hasInvite ? `\nInvite Code: ${appliedInvite}` :
       document.getElementById("searchInput").placeholder = t.search;
       document.getElementById("globalNotice").innerHTML = t.notice;
       renderPromoBanner();
+      renderResellerCard();
       renderChips();
       renderCatalog();
       renderOrders();
@@ -816,6 +865,10 @@ Payment Method: ${finalPayment}${hasInvite ? `\nInvite Code: ${appliedInvite}` :
     document.getElementById("langSelect").onchange = e => { state.lang = e.target.value; renderAll(); };
     document.getElementById("searchInput").oninput = e => { state.search = e.target.value; renderCatalog(); };
     document.getElementById("browseBtn").onclick = () => document.getElementById("catalog").scrollIntoView({ behavior: "smooth" });
+    document.getElementById("resellerBtn").onclick = () => {
+      const msg = encodeURIComponent("Salut! Sunt interesat de oportunitatea de reseller (100€).");
+      window.open(`https://wa.me/${WHATSAPP_NUMBER}?text=${msg}`, "_blank");
+    };
 
     renderAll();
   </script>
